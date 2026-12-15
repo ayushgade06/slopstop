@@ -1,0 +1,11 @@
+{
+  "name": "acme-search",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Staged demo fixture for Slopstop. Not a real product.",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test src/"
+  }
+}
