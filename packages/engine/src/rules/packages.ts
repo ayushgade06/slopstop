@@ -20,7 +20,7 @@ export function ecoLabel(eco: string) {
 }
 
 /** Package rules SS-PKG-001…007. Pure: facts in, findings out. */
-export function packageRules(facts: PackageFacts, policy: Policy, now: number, opts: { securityHolder?: boolean } = {}): Finding[] {
+export function packageRules(facts: PackageFacts, policy: Policy, now: number, opts: { securityHolder?: boolean; spec?: string } = {}): Finding[] {
   const out: Finding[] = [];
   const eco = ecoLabel(facts.ecosystem);
   const q = `"${facts.name}"`;
@@ -36,6 +36,17 @@ export function packageRules(facts: PackageFacts, policy: Policy, now: number, o
     });
   }
 
+  // Hijacked releases of an otherwise legitimate package: STOP only when that exact version is requested.
+  const bad = (facts.osvMaliciousVersions ?? []).filter((a) => opts.spec && a.versions.includes(opts.spec.replace(/^[=v]+/, '')));
+  if (bad.length && !facts.osvMalicious.length) {
+    out.push({
+      ruleId: 'SS-PKG-002',
+      verdict: 'STOP',
+      title: `${q}@${opts.spec} is a known malicious release`,
+      detail: `OSV lists ${bad.map((a) => a.id).join(', ')} for these versions of ${q}: ${[...new Set(bad.flatMap((a) => a.versions))].join(', ')}. Install a different version.`,
+      evidence: { osv: bad.map((a) => a.id), maliciousVersions: [...new Set(bad.flatMap((a) => a.versions))], requested: opts.spec },
+    });
+  }
   if (facts.osvMalicious.length || opts.securityHolder) {
     out.push({
       ruleId: 'SS-PKG-002',

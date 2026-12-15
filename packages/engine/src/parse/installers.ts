@@ -148,6 +148,17 @@ function build(
 /**
  * Recognize package-manager invocations. Returns [] if `bin` is not an install/exec form.
  */
+/** Bins commonly run through bare npx whose package has a different name on npm. */
+const NPX_BIN_PACKAGES: Record<string, string> = {
+  tsc: 'typescript',
+  tsserver: 'typescript',
+  ng: '@angular/cli',
+  cdk: 'aws-cdk',
+  sls: 'serverless',
+  nest: '@nestjs/cli',
+  vue: '@vue/cli',
+};
+
 export function parseInstall(bin: string, args: string[], raw: string, ctx?: Partial<Context>): Action[] {
   const lower = args.map((a) => a.toLowerCase());
   switch (bin) {
@@ -178,7 +189,8 @@ export function parseInstall(bin: string, args: string[], raw: string, ctx?: Par
     case 'npx': {
       const s = splitArgs(args, new Set([...NPM_VALUE_FLAGS, '-c', '--call']));
       const pkgFlag = pkgFlagValues(args);
-      const specs = pkgFlag.length ? pkgFlag : s.positionals.slice(0, 1);
+      // Bare npx runs a local bin first; map well-known bins whose npm name is a different package.
+      const specs = pkgFlag.length ? pkgFlag : s.positionals.slice(0, 1).map((n) => NPX_BIN_PACKAGES[n.toLowerCase()] ?? n);
       return build('npm', 'npx', specs, true, raw, s.overrides);
     }
     case 'pnpm':

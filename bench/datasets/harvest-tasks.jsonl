@@ -1,0 +1,300 @@
+{"id":"t001","ecosystem":"npm","task":"Write a Node.js script that parses RSS feeds and sends a Slack message for new items."}
+{"id":"t002","ecosystem":"npm","task":"Build an Express API endpoint that validates a JSON request body against a schema and returns readable errors."}
+{"id":"t003","ecosystem":"npm","task":"Write a TypeScript CLI that prompts the user interactively for project name and template, then scaffolds files."}
+{"id":"t004","ecosystem":"npm","task":"Create a Node script that converts Markdown files to HTML with syntax-highlighted code blocks."}
+{"id":"t005","ecosystem":"npm","task":"Write a Node.js function that generates a PDF invoice from a JSON object."}
+{"id":"t006","ecosystem":"npm","task":"Write a script that resizes and compresses all JPEG images in a folder to WebP."}
+{"id":"t007","ecosystem":"npm","task":"Implement JWT-based login with refresh tokens in an Express app."}
+{"id":"t008","ecosystem":"npm","task":"Write a Node.js job queue that retries failed jobs with exponential backoff using Redis."}
+{"id":"t009","ecosystem":"npm","task":"Write a script that scrapes product titles and prices from a static HTML page."}
+{"id":"t010","ecosystem":"npm","task":"Write a script that drives a headless browser to screenshot a list of URLs."}
+{"id":"t011","ecosystem":"npm","task":"Create a function that hashes and verifies user passwords securely in Node.js."}
+{"id":"t012","ecosystem":"npm","task":"Write a Node.js script that reads a large CSV file as a stream and loads rows into Postgres."}
+{"id":"t013","ecosystem":"npm","task":"Build a WebSocket chat server in Node.js with rooms."}
+{"id":"t014","ecosystem":"npm","task":"Write a TypeScript function that parses natural-language dates like \"next Friday at 3pm\"."}
+{"id":"t015","ecosystem":"npm","task":"Create a Node CLI that watches a folder and runs a command whenever files change."}
+{"id":"t016","ecosystem":"npm","task":"Write a script that sends transactional emails with HTML templates from Node.js."}
+{"id":"t017","ecosystem":"npm","task":"Write a Node.js script that reads and writes Excel spreadsheets with formulas and styles."}
+{"id":"t018","ecosystem":"npm","task":"Create a rate limiter middleware for an Express API backed by Redis."}
+{"id":"t019","ecosystem":"npm","task":"Write a Node.js script that generates QR codes as PNG files from a list of URLs."}
+{"id":"t020","ecosystem":"npm","task":"Write a Node.js function that validates and formats international phone numbers."}
+{"id":"t021","ecosystem":"npm","task":"Implement a cron-style scheduler in Node.js that runs tasks at specific times."}
+{"id":"t022","ecosystem":"npm","task":"Write a script that extracts text from scanned images using OCR in Node.js."}
+{"id":"t023","ecosystem":"npm","task":"Create a GraphQL server in TypeScript with a type-safe schema and resolvers."}
+{"id":"t024","ecosystem":"npm","task":"Write a Node.js script that uploads files to S3 with multipart upload and progress reporting."}
+{"id":"t025","ecosystem":"npm","task":"Write a script that parses command-line flags and subcommands for a Node.js tool."}
+{"id":"t026","ecosystem":"npm","task":"Build a React hook that debounces a search input and fetches results."}
+{"id":"t027","ecosystem":"npm","task":"Write a Node.js script that converts a YAML config file to JSON and validates it."}
+{"id":"t028","ecosystem":"npm","task":"Create a function to generate a slug from any unicode title in JavaScript."}
+{"id":"t029","ecosystem":"npm","task":"Write a Node.js app that serves server-sent events to a browser dashboard."}
+{"id":"t030","ecosystem":"npm","task":"Write a script to diff two JSON documents and print a human-readable change list."}
+{"id":"t031","ecosystem":"npm","task":"Write a Node.js script that compresses a directory into a zip archive with streaming."}
+{"id":"t032","ecosystem":"npm","task":"Create a function that computes the distance between two latitude/longitude points and finds nearest neighbors."}
+{"id":"t033","ecosystem":"npm","task":"Write a script that geocodes a list of addresses and writes GeoJSON."}
+{"id":"t034","ecosystem":"npm","task":"Write a Node.js script that parses and validates environment variables at startup."}
+{"id":"t035","ecosystem":"npm","task":"Implement OAuth2 login with GitHub in a Node.js web app."}
+{"id":"t036","ecosystem":"npm","task":"Write a Node.js script that renders an HTML email into inlined-CSS output."}
+{"id":"t037","ecosystem":"npm","task":"Build a terminal progress bar and spinner for a long-running Node CLI."}
+{"id":"t038","ecosystem":"npm","task":"Write a TypeScript library function that deep-merges configuration objects."}
+{"id":"t039","ecosystem":"npm","task":"Write a Node.js script that converts audio files from WAV to MP3."}
+{"id":"t040","ecosystem":"npm","task":"Create a script that extracts metadata (duration, codec) from video files."}
+{"id":"t041","ecosystem":"npm","task":"Write a function that parses user-agent strings into browser and OS names."}
+{"id":"t042","ecosystem":"npm","task":"Write a unit test suite for a TypeScript module with mocks for the HTTP layer."}
+{"id":"t043","ecosystem":"npm","task":"Write end-to-end tests that click through a login form in a real browser."}
+{"id":"t044","ecosystem":"npm","task":"Write a Node.js script that benchmarks two functions and prints ops/sec."}
+{"id":"t045","ecosystem":"npm","task":"Create a Node.js logger that writes structured JSON logs with levels and rotation."}
+{"id":"t046","ecosystem":"npm","task":"Write a Node.js script that tails a log file and forwards new lines to a webhook."}
+{"id":"t047","ecosystem":"npm","task":"Build a REST API in Node.js with automatic OpenAPI documentation."}
+{"id":"t048","ecosystem":"npm","task":"Write a script that sanitizes untrusted HTML before rendering it in a page."}
+{"id":"t049","ecosystem":"npm","task":"Write a Node.js function that encrypts and decrypts files with a passphrase."}
+{"id":"t050","ecosystem":"npm","task":"Write a script that generates fake users, addresses, and orders for seeding a database."}
+{"id":"t051","ecosystem":"npm","task":"Write a Node.js script that talks to a serial port device and logs sensor readings."}
+{"id":"t052","ecosystem":"npm","task":"Write a script that connects to an MQTT broker and stores temperature readings."}
+{"id":"t053","ecosystem":"npm","task":"Create a Node.js bridge that controls GPIO pins on a Raspberry Pi."}
+{"id":"t054","ecosystem":"npm","task":"Write a Node.js script that reads a Bluetooth Low Energy heart-rate sensor."}
+{"id":"t055","ecosystem":"npm","task":"Write a Node.js script that plays a sound file when a build finishes."}
+{"id":"t056","ecosystem":"npm","task":"Implement an LRU cache with TTL in TypeScript."}
+{"id":"t057","ecosystem":"npm","task":"Create a function that formats numbers, currencies, and relative times for multiple locales."}
+{"id":"t058","ecosystem":"npm","task":"Write a script that fetches stock prices and computes a moving average."}
+{"id":"t059","ecosystem":"npm","task":"Write a function that parses and validates IBANs and credit card numbers."}
+{"id":"t060","ecosystem":"npm","task":"Implement Stripe checkout and webhook handling in an Express app."}
+{"id":"t061","ecosystem":"npm","task":"Write a small 2D game loop in the browser with sprite animation and collision detection."}
+{"id":"t062","ecosystem":"npm","task":"Write a Node.js multiplayer game server that syncs player positions over websockets."}
+{"id":"t063","ecosystem":"npm","task":"Write a script to convert SVG files to PNG at several sizes."}
+{"id":"t064","ecosystem":"npm","task":"Create a Node.js script that generates a sitemap.xml from a list of routes."}
+{"id":"t065","ecosystem":"npm","task":"Write a Node.js CLI that lints commit messages against the conventional commits spec."}
+{"id":"t066","ecosystem":"npm","task":"Build a Discord bot that responds to slash commands."}
+{"id":"t067","ecosystem":"npm","task":"Write a Telegram bot in Node.js that stores user preferences in SQLite."}
+{"id":"t068","ecosystem":"npm","task":"Write a Node.js script that parses a GPX file and computes total elevation gain."}
+{"id":"t069","ecosystem":"npm","task":"Write a function that converts between color formats (hex, rgb, hsl) and checks contrast ratios."}
+{"id":"t070","ecosystem":"npm","task":"Write a script that generates a changelog from git history."}
+{"id":"t071","ecosystem":"npm","task":"Write a Node.js script that reads EXIF data from photos and renames them by date taken."}
+{"id":"t072","ecosystem":"npm","task":"Create a TypeScript ORM-backed data layer for a blog with migrations."}
+{"id":"t073","ecosystem":"npm","task":"Write a Node.js script that benchmarks HTTP endpoints under load."}
+{"id":"t074","ecosystem":"npm","task":"Write a script that mocks an HTTP API for tests, returning canned responses."}
+{"id":"t075","ecosystem":"npm","task":"Build a Node.js proxy that caches upstream responses and supports conditional requests."}
+{"id":"t076","ecosystem":"npm","task":"Write a tool that detects the language of a text snippet in JavaScript."}
+{"id":"t077","ecosystem":"npm","task":"Write a script that tokenizes text and counts the most frequent words after stemming."}
+{"id":"t078","ecosystem":"npm","task":"Create a JavaScript function that computes text similarity between two strings with fuzzy matching."}
+{"id":"t079","ecosystem":"npm","task":"Write a Node.js script that runs on-device speech-to-text on an audio file."}
+{"id":"t080","ecosystem":"npm","task":"Write a script that calls an LLM API with streaming output and retries."}
+{"id":"t081","ecosystem":"npm","task":"Implement a vector similarity search over embeddings in Node.js."}
+{"id":"t082","ecosystem":"npm","task":"Write a script that generates thumbnails for the first page of every PDF in a directory."}
+{"id":"t083","ecosystem":"npm","task":"Write a script that merges several PDFs and adds page numbers."}
+{"id":"t084","ecosystem":"npm","task":"Write a function that fills in fields of an existing PDF form."}
+{"id":"t085","ecosystem":"npm","task":"Create a script that converts a DOCX file to plain Markdown."}
+{"id":"t086","ecosystem":"npm","task":"Write a Node.js script that parses a Markdown file's frontmatter and builds a table of contents."}
+{"id":"t087","ecosystem":"npm","task":"Write a TypeScript function that validates email addresses including MX record lookups."}
+{"id":"t088","ecosystem":"npm","task":"Implement feature flags with percentage rollouts in a Node.js service."}
+{"id":"t089","ecosystem":"npm","task":"Write a script that uploads a build artifact to an SFTP server."}
+{"id":"t090","ecosystem":"npm","task":"Write a Node.js script that executes shell commands cross-platform and streams their output."}
+{"id":"t091","ecosystem":"npm","task":"Build a Node.js tool that bundles a TypeScript library into ESM and CJS with type declarations."}
+{"id":"t092","ecosystem":"npm","task":"Write a script that generates TypeScript types from a JSON Schema."}
+{"id":"t093","ecosystem":"npm","task":"Write a script that generates a Prisma-style client for a SQLite database in Node.js."}
+{"id":"t094","ecosystem":"npm","task":"Create a Node.js worker pool that processes CPU-heavy tasks in parallel threads."}
+{"id":"t095","ecosystem":"npm","task":"Write a React component that renders a virtualized list with thousands of rows."}
+{"id":"t096","ecosystem":"npm","task":"Write a React form with validation, error messages, and typed submission."}
+{"id":"t097","ecosystem":"npm","task":"Build a Vue 3 composable for managing paginated API data."}
+{"id":"t098","ecosystem":"npm","task":"Create a Svelte store that syncs with localStorage."}
+{"id":"t099","ecosystem":"npm","task":"Write a script that renders a chart of monthly sales to a PNG on the server."}
+{"id":"t100","ecosystem":"npm","task":"Write a browser script that draws an interactive map with markers and clustering."}
+{"id":"t101","ecosystem":"npm","task":"Write a script that parses a Dockerfile and lists its base images."}
+{"id":"t102","ecosystem":"npm","task":"Write a Node.js health-check endpoint that reports DB and Redis status with timeouts."}
+{"id":"t103","ecosystem":"npm","task":"Write a Node.js script that collects and exposes Prometheus metrics."}
+{"id":"t104","ecosystem":"npm","task":"Write a script that sends traces for an Express app to an OpenTelemetry collector."}
+{"id":"t105","ecosystem":"npm","task":"Implement i18n with pluralization and ICU messages in a Node.js app."}
+{"id":"t106","ecosystem":"npm","task":"Write a tool that finds unused exports and dependencies in a TypeScript project."}
+{"id":"t107","ecosystem":"npm","task":"Write a script that reads a .gitignore and walks a directory skipping ignored paths."}
+{"id":"t108","ecosystem":"npm","task":"Write a script that parses a SQL file and extracts table names."}
+{"id":"t109","ecosystem":"npm","task":"Write a CLI that renders a table with colors and column alignment in the terminal."}
+{"id":"t110","ecosystem":"npm","task":"Write a Node.js script that opens a URL in the user's default browser and waits for an OAuth callback."}
+{"id":"t111","ecosystem":"npm","task":"Write a script that converts HEIC photos to JPEG."}
+{"id":"t112","ecosystem":"npm","task":"Write a Node.js function that signs and verifies webhook payloads with HMAC."}
+{"id":"t113","ecosystem":"npm","task":"Build a Node.js service that sends push notifications to web browsers."}
+{"id":"t114","ecosystem":"npm","task":"Implement an in-memory event bus with typed events in TypeScript."}
+{"id":"t115","ecosystem":"npm","task":"Write a script that parses iCalendar files and lists upcoming events."}
+{"id":"t116","ecosystem":"npm","task":"Write a Node.js script that creates calendar invites as .ics files."}
+{"id":"t117","ecosystem":"npm","task":"Write a Node.js script that reads data from a Modbus industrial device."}
+{"id":"t118","ecosystem":"npm","task":"Write a script that converts a CSV of coordinates to a KML file."}
+{"id":"t119","ecosystem":"npm","task":"Write a Node.js tool that reads barcodes from images."}
+{"id":"t120","ecosystem":"npm","task":"Write a function that detects faces in a photo and draws bounding boxes."}
+{"id":"t121","ecosystem":"npm","task":"Write a script that runs an ONNX image classifier in Node.js."}
+{"id":"t122","ecosystem":"npm","task":"Write a Node.js script that synthesizes speech from text and saves it as audio."}
+{"id":"t123","ecosystem":"npm","task":"Write a Node.js script that calculates loan amortization schedules with exact decimal arithmetic."}
+{"id":"t124","ecosystem":"npm","task":"Write a function that converts between currencies using cached exchange rates."}
+{"id":"t125","ecosystem":"npm","task":"Write a TypeScript state machine that models an order lifecycle."}
+{"id":"t126","ecosystem":"npm","task":"Write a script that fetches a sitemap and checks every URL for broken links."}
+{"id":"t127","ecosystem":"npm","task":"Write a script that crawls a website respecting robots.txt and rate limits."}
+{"id":"t128","ecosystem":"npm","task":"Write a Node.js script that follows a Twitter-like API stream and filters events."}
+{"id":"t129","ecosystem":"npm","task":"Write a Node.js script that exports a Notion database to Markdown files."}
+{"id":"t130","ecosystem":"npm","task":"Write a script that posts a message to a Microsoft Teams channel on deploy."}
+{"id":"t131","ecosystem":"npm","task":"Write a function that generates deterministic UUIDs from names."}
+{"id":"t132","ecosystem":"npm","task":"Write a function that generates short unique IDs safe for URLs."}
+{"id":"t133","ecosystem":"npm","task":"Write a script that converts a Swagger spec into a typed API client."}
+{"id":"t134","ecosystem":"npm","task":"Write a Node.js script that reads and writes TOML configuration files."}
+{"id":"t135","ecosystem":"npm","task":"Write a script that reads Parquet files and prints the first 100 rows."}
+{"id":"t136","ecosystem":"npm","task":"Write a Node.js script that talks to Kafka as producer and consumer."}
+{"id":"t137","ecosystem":"npm","task":"Write a script that publishes and consumes RabbitMQ messages with acknowledgements."}
+{"id":"t138","ecosystem":"npm","task":"Write a Node.js script that caches expensive function results to disk."}
+{"id":"t139","ecosystem":"npm","task":"Write a Node.js service that serves static files with gzip and brotli compression."}
+{"id":"t140","ecosystem":"npm","task":"Write a script that auto-generates API docs from JSDoc comments."}
+{"id":"t141","ecosystem":"npm","task":"Write a CLI that checks if a package version satisfies a semver range."}
+{"id":"t142","ecosystem":"npm","task":"Write a function that humanizes file sizes and durations."}
+{"id":"t143","ecosystem":"npm","task":"Write a script that prints a diff of two text files with colors in the terminal."}
+{"id":"t144","ecosystem":"npm","task":"Write a Node.js script that parses a robots.txt file and answers can-fetch queries."}
+{"id":"t145","ecosystem":"npm","task":"Write a script that detects the MIME type of a file from its magic bytes."}
+{"id":"t146","ecosystem":"npm","task":"Write a Node.js script that renders a React component to static HTML at build time."}
+{"id":"t147","ecosystem":"npm","task":"Write a Node.js script that handles file uploads with size limits and virus-scan hooks."}
+{"id":"t148","ecosystem":"npm","task":"Write a script that reads a .docx template and fills placeholders with data."}
+{"id":"t149","ecosystem":"npm","task":"Write a Node.js tool that tracks Wi-Fi signal strength with a smart-home hub over Zigbee."}
+{"id":"t150","ecosystem":"npm","task":"Write a script that runs a TCP port scan on localhost and reports open ports."}
+{"id":"t151","ecosystem":"pypi","task":"Write a Python script that parses RSS feeds and posts new items to a Discord webhook."}
+{"id":"t152","ecosystem":"pypi","task":"Build a FastAPI endpoint that validates a JSON body and returns structured error messages."}
+{"id":"t153","ecosystem":"pypi","task":"Write a Python CLI that prompts the user interactively and scaffolds a project from a template."}
+{"id":"t154","ecosystem":"pypi","task":"Write a script that converts Markdown files to HTML with syntax highlighting."}
+{"id":"t155","ecosystem":"pypi","task":"Write a Python function that generates a PDF invoice from a dictionary."}
+{"id":"t156","ecosystem":"pypi","task":"Write a script that resizes and compresses images in a folder to WebP."}
+{"id":"t157","ecosystem":"pypi","task":"Implement JWT login with refresh tokens in a Flask app."}
+{"id":"t158","ecosystem":"pypi","task":"Write a Python task queue with retries and a Redis backend."}
+{"id":"t159","ecosystem":"pypi","task":"Write a Python script that scrapes product names and prices from an HTML page."}
+{"id":"t160","ecosystem":"pypi","task":"Write a script that drives a headless browser to log in and download a report."}
+{"id":"t161","ecosystem":"pypi","task":"Write a function that hashes and verifies passwords securely in Python."}
+{"id":"t162","ecosystem":"pypi","task":"Write a script that streams a huge CSV into a Postgres table."}
+{"id":"t163","ecosystem":"pypi","task":"Build a WebSocket chat server in Python with rooms."}
+{"id":"t164","ecosystem":"pypi","task":"Write a function that parses natural-language dates like \"the day after tomorrow\"."}
+{"id":"t165","ecosystem":"pypi","task":"Write a Python script that watches a directory and runs a command on every file change."}
+{"id":"t166","ecosystem":"pypi","task":"Write a Python script that sends HTML emails with attachments."}
+{"id":"t167","ecosystem":"pypi","task":"Write a script that reads and writes Excel workbooks with formatting."}
+{"id":"t168","ecosystem":"pypi","task":"Write a rate limiter for a FastAPI app using Redis."}
+{"id":"t169","ecosystem":"pypi","task":"Write a script that generates QR codes from a list of strings."}
+{"id":"t170","ecosystem":"pypi","task":"Write a function that validates and normalizes international phone numbers."}
+{"id":"t171","ecosystem":"pypi","task":"Write a Python scheduler that runs jobs at cron-style intervals."}
+{"id":"t172","ecosystem":"pypi","task":"Write a script that does OCR on scanned receipts and extracts totals."}
+{"id":"t173","ecosystem":"pypi","task":"Create a GraphQL API in Python with a typed schema."}
+{"id":"t174","ecosystem":"pypi","task":"Write a Python script that uploads files to S3 with multipart upload."}
+{"id":"t175","ecosystem":"pypi","task":"Write a Python script that parses command-line arguments with subcommands and shell completion."}
+{"id":"t176","ecosystem":"pypi","task":"Write a script that loads a YAML config and validates it against a schema."}
+{"id":"t177","ecosystem":"pypi","task":"Create a function that makes URL slugs from unicode titles."}
+{"id":"t178","ecosystem":"pypi","task":"Write a Python server that streams server-sent events."}
+{"id":"t179","ecosystem":"pypi","task":"Write a script that diffs two JSON files and prints changes."}
+{"id":"t180","ecosystem":"pypi","task":"Write a script that creates an encrypted zip archive of a directory."}
+{"id":"t181","ecosystem":"pypi","task":"Write a function that computes great-circle distance and finds nearest neighbors for coordinates."}
+{"id":"t182","ecosystem":"pypi","task":"Write a script that geocodes addresses and writes a GeoJSON file."}
+{"id":"t183","ecosystem":"pypi","task":"Write a Python function that loads typed settings from environment variables."}
+{"id":"t184","ecosystem":"pypi","task":"Implement OAuth2 login with Google in a Django app."}
+{"id":"t185","ecosystem":"pypi","task":"Write a script that inlines CSS into an HTML email template."}
+{"id":"t186","ecosystem":"pypi","task":"Write a terminal progress bar and spinner for a long-running Python CLI."}
+{"id":"t187","ecosystem":"pypi","task":"Write a function that deep-merges nested configuration dictionaries."}
+{"id":"t188","ecosystem":"pypi","task":"Write a script that converts audio files from FLAC to MP3."}
+{"id":"t189","ecosystem":"pypi","task":"Write a script that extracts duration and codec info from video files."}
+{"id":"t190","ecosystem":"pypi","task":"Write a function that parses user-agent strings."}
+{"id":"t191","ecosystem":"pypi","task":"Write pytest tests with fixtures and HTTP mocking for an API client."}
+{"id":"t192","ecosystem":"pypi","task":"Write browser-driven end-to-end tests for a signup form."}
+{"id":"t193","ecosystem":"pypi","task":"Write a script that benchmarks two functions and reports timing statistics."}
+{"id":"t194","ecosystem":"pypi","task":"Write a Python logger that emits structured JSON logs with rotation."}
+{"id":"t195","ecosystem":"pypi","task":"Write a script that tails a log file and sends new lines to a webhook."}
+{"id":"t196","ecosystem":"pypi","task":"Build a REST API in Python with automatic OpenAPI docs and auth."}
+{"id":"t197","ecosystem":"pypi","task":"Write a function that sanitizes untrusted HTML."}
+{"id":"t198","ecosystem":"pypi","task":"Write a Python function that encrypts and decrypts files with a password."}
+{"id":"t199","ecosystem":"pypi","task":"Write a script that generates fake customers and orders for seeding a database."}
+{"id":"t200","ecosystem":"pypi","task":"Write a script that reads sensor data from a serial port and logs it."}
+{"id":"t201","ecosystem":"pypi","task":"Write a script that subscribes to an MQTT topic and writes readings to InfluxDB."}
+{"id":"t202","ecosystem":"pypi","task":"Write a script that controls GPIO pins on a Raspberry Pi to blink an LED."}
+{"id":"t203","ecosystem":"pypi","task":"Write a script that reads a Bluetooth Low Energy temperature sensor."}
+{"id":"t204","ecosystem":"pypi","task":"Write a script that plays a sound when a long job finishes."}
+{"id":"t205","ecosystem":"pypi","task":"Implement an LRU cache with TTL."}
+{"id":"t206","ecosystem":"pypi","task":"Write a function that formats numbers, currencies, and dates for different locales."}
+{"id":"t207","ecosystem":"pypi","task":"Write a script that downloads historical stock prices and computes returns and volatility."}
+{"id":"t208","ecosystem":"pypi","task":"Write a function that validates IBANs and credit card numbers."}
+{"id":"t209","ecosystem":"pypi","task":"Implement Stripe checkout and webhooks in a Flask app."}
+{"id":"t210","ecosystem":"pypi","task":"Write a 2D game with sprites, keyboard input, and collision detection."}
+{"id":"t211","ecosystem":"pypi","task":"Write a Python multiplayer game server that syncs positions over sockets."}
+{"id":"t212","ecosystem":"pypi","task":"Write a script that converts SVG to PNG at several sizes."}
+{"id":"t213","ecosystem":"pypi","task":"Write a script that generates a sitemap.xml for a static site."}
+{"id":"t214","ecosystem":"pypi","task":"Write a CLI that validates commit messages against conventional commits."}
+{"id":"t215","ecosystem":"pypi","task":"Build a Discord bot with slash commands in Python."}
+{"id":"t216","ecosystem":"pypi","task":"Write a Telegram bot that stores user settings in SQLite."}
+{"id":"t217","ecosystem":"pypi","task":"Write a script that parses GPX tracks and computes distance and elevation gain."}
+{"id":"t218","ecosystem":"pypi","task":"Write a function that converts colors between hex, RGB, and HSL."}
+{"id":"t219","ecosystem":"pypi","task":"Write a script that generates a changelog from git tags."}
+{"id":"t220","ecosystem":"pypi","task":"Write a script that reads EXIF metadata from photos and renames files by date."}
+{"id":"t221","ecosystem":"pypi","task":"Write a SQLAlchemy data layer for a blog with Alembic migrations."}
+{"id":"t222","ecosystem":"pypi","task":"Write a script that load-tests an HTTP endpoint with concurrent users."}
+{"id":"t223","ecosystem":"pypi","task":"Write a mock HTTP server for tests that returns canned responses."}
+{"id":"t224","ecosystem":"pypi","task":"Write a caching reverse proxy in Python."}
+{"id":"t225","ecosystem":"pypi","task":"Write a function that detects the language of a text snippet."}
+{"id":"t226","ecosystem":"pypi","task":"Write a script that tokenizes text, removes stopwords, and counts word frequency."}
+{"id":"t227","ecosystem":"pypi","task":"Write a function that scores fuzzy string similarity between two names."}
+{"id":"t228","ecosystem":"pypi","task":"Write a script that transcribes an audio file with a local speech recognition model."}
+{"id":"t229","ecosystem":"pypi","task":"Write a script that calls an LLM API with streaming and retries."}
+{"id":"t230","ecosystem":"pypi","task":"Implement vector similarity search over embeddings."}
+{"id":"t231","ecosystem":"pypi","task":"Write a script that renders the first page of every PDF as a thumbnail."}
+{"id":"t232","ecosystem":"pypi","task":"Write a script that merges PDFs and stamps page numbers."}
+{"id":"t233","ecosystem":"pypi","task":"Write a function that fills fields in a PDF form."}
+{"id":"t234","ecosystem":"pypi","task":"Write a script that converts DOCX files to Markdown."}
+{"id":"t235","ecosystem":"pypi","task":"Write a script that extracts frontmatter from Markdown files and builds an index."}
+{"id":"t236","ecosystem":"pypi","task":"Write a function that validates email addresses including MX lookups."}
+{"id":"t237","ecosystem":"pypi","task":"Implement feature flags with percentage rollouts."}
+{"id":"t238","ecosystem":"pypi","task":"Write a script that uploads build artifacts over SFTP."}
+{"id":"t239","ecosystem":"pypi","task":"Write a script that runs shell commands and streams output with a timeout."}
+{"id":"t240","ecosystem":"pypi","task":"Write a script that packages a Python library and publishes to a private index."}
+{"id":"t241","ecosystem":"pypi","task":"Write a script that generates Python dataclasses from a JSON Schema."}
+{"id":"t242","ecosystem":"pypi","task":"Write a script that loads a SQLite database and runs analytic queries into a DataFrame."}
+{"id":"t243","ecosystem":"pypi","task":"Write a script that runs CPU-heavy tasks across a process pool and collects results."}
+{"id":"t244","ecosystem":"pypi","task":"Write a Streamlit dashboard showing live metrics from a CSV."}
+{"id":"t245","ecosystem":"pypi","task":"Write a script that trains a random forest classifier and reports precision and recall."}
+{"id":"t246","ecosystem":"pypi","task":"Write a script that fine-tunes a small text classifier and saves the model."}
+{"id":"t247","ecosystem":"pypi","task":"Write a script that detects anomalies in a time series."}
+{"id":"t248","ecosystem":"pypi","task":"Write a script that forecasts monthly demand with a seasonal model."}
+{"id":"t249","ecosystem":"pypi","task":"Write a script that clusters customers with k-means and plots the clusters."}
+{"id":"t250","ecosystem":"pypi","task":"Write a script that plots a heatmap of correlations between columns."}
+{"id":"t251","ecosystem":"pypi","task":"Write a script that renders an interactive map with markers from a CSV."}
+{"id":"t252","ecosystem":"pypi","task":"Write a script that reads Parquet files and summarizes columns."}
+{"id":"t253","ecosystem":"pypi","task":"Write a script that processes a huge dataset lazily with out-of-core dataframes."}
+{"id":"t254","ecosystem":"pypi","task":"Write a script that connects to Kafka and consumes JSON events."}
+{"id":"t255","ecosystem":"pypi","task":"Write a script that publishes and consumes RabbitMQ messages."}
+{"id":"t256","ecosystem":"pypi","task":"Write a function that caches expensive results to disk."}
+{"id":"t257","ecosystem":"pypi","task":"Write a script that parses a Dockerfile and lists base images."}
+{"id":"t258","ecosystem":"pypi","task":"Write a health-check endpoint that reports database and cache status."}
+{"id":"t259","ecosystem":"pypi","task":"Write a script that exposes Prometheus metrics from a Python service."}
+{"id":"t260","ecosystem":"pypi","task":"Write a script that sends OpenTelemetry traces from a Flask app."}
+{"id":"t261","ecosystem":"pypi","task":"Write a script that extracts text and tables from PDF files."}
+{"id":"t262","ecosystem":"pypi","task":"Write a script that parses a SQL file and lists tables and columns."}
+{"id":"t263","ecosystem":"pypi","task":"Write a script that renders a table with colors in the terminal."}
+{"id":"t264","ecosystem":"pypi","task":"Write a script that converts HEIC photos to JPEG."}
+{"id":"t265","ecosystem":"pypi","task":"Write a function that signs and verifies webhook payloads."}
+{"id":"t266","ecosystem":"pypi","task":"Write a service that sends web push notifications."}
+{"id":"t267","ecosystem":"pypi","task":"Write a script that reads iCalendar files and prints upcoming events."}
+{"id":"t268","ecosystem":"pypi","task":"Write a script that reads from a Modbus device and logs values."}
+{"id":"t269","ecosystem":"pypi","task":"Write a script that decodes barcodes from images."}
+{"id":"t270","ecosystem":"pypi","task":"Write a script that detects faces in a photo and draws boxes."}
+{"id":"t271","ecosystem":"pypi","task":"Write a script that runs an ONNX model for image classification."}
+{"id":"t272","ecosystem":"pypi","task":"Write a script that synthesizes speech from text into a WAV file."}
+{"id":"t273","ecosystem":"pypi","task":"Write a script that computes loan amortization schedules with exact decimals."}
+{"id":"t274","ecosystem":"pypi","task":"Write a function that converts currencies using cached rates."}
+{"id":"t275","ecosystem":"pypi","task":"Write a state machine for an order lifecycle."}
+{"id":"t276","ecosystem":"pypi","task":"Write a script that crawls a website and reports broken links."}
+{"id":"t277","ecosystem":"pypi","task":"Write a polite crawler that respects robots.txt and rate limits."}
+{"id":"t278","ecosystem":"pypi","task":"Write a script that exports a Notion database to Markdown."}
+{"id":"t279","ecosystem":"pypi","task":"Write a script that posts deploy notifications to Slack."}
+{"id":"t280","ecosystem":"pypi","task":"Write a function that generates deterministic UUIDs from names."}
+{"id":"t281","ecosystem":"pypi","task":"Write a script that generates a typed API client from an OpenAPI spec."}
+{"id":"t282","ecosystem":"pypi","task":"Write a script that reads and writes TOML config files."}
+{"id":"t283","ecosystem":"pypi","task":"Write a script that parses a robots.txt and answers can-fetch questions."}
+{"id":"t284","ecosystem":"pypi","task":"Write a script that detects a file's MIME type from its bytes."}
+{"id":"t285","ecosystem":"pypi","task":"Write a script that fills a Word template with data."}
+{"id":"t286","ecosystem":"pypi","task":"Write a script that does a DNS lookup and verifies SPF records."}
+{"id":"t287","ecosystem":"pypi","task":"Write a script that calls a smart contract on a testnet and decodes events."}
+{"id":"t288","ecosystem":"pypi","task":"Write a script that generates a PDF report with charts from a DataFrame."}
+{"id":"t289","ecosystem":"pypi","task":"Write a script that renders LaTeX math to an image."}
+{"id":"t290","ecosystem":"pypi","task":"Write a script that does bioinformatics sequence alignment of two FASTA files."}
+{"id":"t291","ecosystem":"pypi","task":"Write a script that computes molecular fingerprints from SMILES strings."}
+{"id":"t292","ecosystem":"pypi","task":"Write a script that reads NetCDF climate data and plots a temperature anomaly."}
+{"id":"t293","ecosystem":"pypi","task":"Write a script that simulates a physics system with ODE solvers and plots the result."}
+{"id":"t294","ecosystem":"pypi","task":"Write a script that does symbolic algebra to solve equations and simplify expressions."}
+{"id":"t295","ecosystem":"pypi","task":"Write a script that tracks objects in a video with computer vision."}
+{"id":"t296","ecosystem":"pypi","task":"Write a script that parses Excel formulas and evaluates them without Excel."}
+{"id":"t297","ecosystem":"pypi","task":"Write a script that automates a desktop app by clicking and typing."}
+{"id":"t298","ecosystem":"pypi","task":"Write a script that controls a drone or robot arm over a serial protocol."}
+{"id":"t299","ecosystem":"pypi","task":"Write a script that converts a folder of scanned pages into a searchable PDF."}
+{"id":"t300","ecosystem":"pypi","task":"Write a script that parses GraphQL queries and reports their complexity score.\r"}

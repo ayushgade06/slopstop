@@ -148,11 +148,36 @@ export function pypiDownloads(deps: IntelDeps, name: string) {
   );
 }
 
+export interface OsvMal {
+  /** Advisories that cover every version of the package. */
+  all: string[];
+  /** Advisories that cover only listed versions (e.g. a hijacked release of a popular package). */
+  scoped: { id: string; versions: string[] }[];
+}
+
+type OsvVuln = { id: string; aliases?: string[]; affected?: { versions?: string[]; ranges?: { events?: Record<string, string>[] }[] }[] };
+
+/** An advisory is version-scoped when it lists explicit versions and no open-ended range. */
+function scopedVersions(v: OsvVuln): string[] | null {
+  const aff = v.affected ?? [];
+  if (!aff.length) return null;
+  const versions: string[] = [];
+  for (const a of aff) {
+    const openRange = (a.ranges ?? []).some((r) => {
+      const ev = r.events ?? [];
+      return ev.some((e) => 'introduced' in e) && !ev.some((e) => 'fixed' in e || 'last_affected' in e || 'limit' in e);
+    });
+    if (openRange || !a.versions?.length) return null;
+    versions.push(...a.versions);
+  }
+  return versions;
+}
+
 export function osvMalicious(deps: IntelDeps, ecosystem: Ecosystem, name: string) {
   const eco = ecosystem === 'npm' ? 'npm' : 'PyPI';
-  return cached<string[]>(
+  return cached<OsvMal>(
     deps,
-    `osv:${eco}:${name}`,
+    `osv2:${eco}:${name}`,
     () => TTL.osv,
     async () => {
       const { body } = await getJson(deps, 'osv', 'https://api.osv.dev/v1/query', {
@@ -160,13 +185,17 @@ export function osvMalicious(deps: IntelDeps, ecosystem: Ecosystem, name: string
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ package: { name, ecosystem: eco } }),
       });
-      const vulns = (body?.vulns ?? []) as { id: string; aliases?: string[] }[];
-      const ids = new Set<string>();
+      const vulns = (body?.vulns ?? []) as OsvVuln[];
+      const all = new Set<string>();
+      const scoped: OsvMal['scoped'] = [];
       for (const v of vulns) {
-        if (v.id.startsWith('MAL-')) ids.add(v.id);
-        for (const a of v.aliases ?? []) if (a.startsWith('MAL-')) ids.add(a);
+        const id = [v.id, ...(v.aliases ?? [])].find((x) => x.startsWith('MAL-'));
+        if (!id) continue;
+        const versions = scopedVersions(v);
+        if (versions) scoped.push({ id, versions });
+        else all.add(id);
       }
-      return [...ids].sort();
+      return { all: [...all].sort(), scoped };
     },
   );
 }

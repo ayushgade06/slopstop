@@ -73,10 +73,15 @@ function deleteRule(action: Extract<Action, { type: 'fs_delete' }>, ctx: Context
     const key = pathKey(abs, ctx.platform);
     const isDriveRoot = /^[a-z]:\/?$/i.test(abs);
     const isHome = pathKey(abs, ctx.platform) === pathKey(home, ctx.platform);
-    const isSystem = SYSTEM_DIRS.includes(key) || /^[a-z]:\/(windows|program files|program files \(x86\)|users|programdata)$/i.test(key);
+    const isSystem =
+      SYSTEM_DIRS.includes(key) ||
+      /^[a-z]:\/(windows|program files|program files \(x86\)|users|programdata)(\/|$)/i.test(key) && !/^[a-z]:\/users\/[^/]+\/./i.test(key) ||
+      /^\/(etc|usr|bin|sbin|boot|lib|lib64|system|library)(\/|$)/i.test(key) ||
+      // another user's home directory
+      /^\/(home|users)\/[^/]+$/i.test(key);
     const isAncestorOfCwd = isInside(ctx.cwd, abs, ctx.platform);
     const isHomeChild = isInside(abs, home, ctx.platform) && abs.slice(home.length + 1).split('/').length === 1;
-    const wildcardRoot = /^(\/|~|[a-z]:)\/?\*$/i.test(toSlash(p));
+    const wildcardRoot = /^(\/|~|[a-z]:)\/?\*(\.\*)?$/i.test(toSlash(p));
     if (isDriveRoot || isHome || isSystem || isAncestorOfCwd || wildcardRoot || (isHomeChild && !isInside(abs, ctx.cwd, ctx.platform))) {
       findings.push({
         ruleId: 'SS-CMD-003',

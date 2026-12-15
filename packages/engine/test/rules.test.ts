@@ -400,3 +400,16 @@ describe('messages and alternatives', () => {
     expect(d.agentMessage + d.humanMessage).not.toContain('AKIAABCDEFGHIJKLMNOP');
   });
 });
+
+describe('SS-PKG-002 hijacked releases (version-scoped advisories)', () => {
+  const table = { 'npm:axios-like': { exists: true, created: daysAgo(4000), downloads: 50_000_000, releases: 120, malVersions: { 'MAL-2026-1': ['1.14.1'] } } } as any;
+  it('unpinned install of the package passes', async () => {
+    const d = await evaluate({ kind: 'shell', command: 'npm i axios-like' }, deps(fakeFetcher(table), {}, { suggest: false }));
+    expect(d.findings.map((f) => f.ruleId)).not.toContain('SS-PKG-002');
+  });
+  it('installing the hijacked version is stopped', async () => {
+    const d = await evaluate({ kind: 'shell', command: 'npm i axios-like@1.14.1' }, deps(fakeFetcher(table), {}, { suggest: false }));
+    expect(d.verdict).toBe('STOP');
+    expect(d.findings.find((f) => f.ruleId === 'SS-PKG-002')?.evidence).toMatchObject({ maliciousVersions: ['1.14.1'] });
+  });
+});

@@ -89,6 +89,8 @@ export async function gatherFacts(eco: Ecosystem, name: string, deps: IntelDeps,
       }
     }
   }
-  facts.osvMalicious = (await osvP) ?? [];
+  const osv = await osvP;
+  facts.osvMalicious = osv?.all ?? [];
+  facts.osvMaliciousVersions = osv?.scoped ?? [];
   return { facts, errors, meta };
 }

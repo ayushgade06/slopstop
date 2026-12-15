@@ -26,7 +26,8 @@ export function fakeFetcher(table: Record<string, FakePkg>, opts: { fail?: RegEx
     if (url.startsWith('https://api.osv.dev')) {
       const { package: p } = JSON.parse(init!.body!);
       const key = `${p.ecosystem === 'npm' ? 'npm' : 'pypi'}:${p.name}`;
-      return res(200, { vulns: (table[key]?.mal ?? []).map((id) => ({ id })) });
+      const scoped = (table[key] as any)?.malVersions as Record<string, string[]> | undefined;
+      return res(200, { vulns: [...(table[key]?.mal ?? []).map((id) => ({ id })), ...Object.entries(scoped ?? {}).map(([id, versions]) => ({ id, affected: [{ versions }] }))] });
     }
     if (url.includes('/-/v1/search')) {
       return res(200, { objects: (opts.search ?? []).map((name) => ({ package: { name } })) });

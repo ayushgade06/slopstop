@@ -13,6 +13,14 @@ const NETWORK_BINS = new Set([
 const SHELL_BINS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish', 'python', 'python3', 'py', 'node', 'perl', 'ruby', 'pwsh', 'powershell', 'iex', 'invoke-expression', 'cmd', 'source', '.']);
 const FETCH_BINS = new Set(['curl', 'wget', 'irm', 'iwr', 'invoke-webrequest', 'invoke-restmethod', 'curl.exe', 'wget.exe']);
 const AGENT_BINS = new Set(['claude', 'gemini', 'q', 'codex', 'cursor-agent', 'aider', 'opencode', 'amp', 'goose']);
+/** Agent CLIs launched through a package runner (npx @google/gemini-cli …). */
+const AGENT_PACKAGES: Record<string, string> = {
+  '@google/gemini-cli': 'gemini',
+  '@anthropic-ai/claude-code': 'claude',
+  '@openai/codex': 'codex',
+  '@qwen-code/qwen-code': 'qwen',
+};
+const NESTED_SHELLS = new Set(['bash', 'sh', 'zsh', 'dash', 'powershell', 'pwsh', 'cmd']);
 const DELETE_BINS = new Set(['rm', 'remove-item', 'ri', 'rmdir', 'rd', 'del', 'erase', 'rimraf', 'trash']);
 
 export type Token = string;
@@ -40,7 +48,8 @@ function normalizeNewlines(cmd: string): string {
 
 /** Windows paths use backslashes which POSIX tokenizers treat as escapes. Keep them as forward slashes. */
 function protectBackslashes(cmd: string): string {
-  return cmd.replace(/\\(?=[A-Za-z0-9_.$~%-])/g, '/');
+  // Windows path separators: before a name char, or a trailing "C:\" / "dir\*" (otherwise eaten as an escape).
+  return cmd.replace(/\\(?=[A-Za-z0-9_.$~%*-])/g, '/').replace(/(?<=[A-Za-z]:)\\(?=\s|$|["'])/g, '/');
 }
 
 export function tokenizeSegments(command: string, writes: string[] = []): Token[][] {
@@ -159,7 +168,7 @@ function detectExecRemote(command: string, segments: Token[][]): string | null {
   return null;
 }
 
-export function parseCommand(command: string, ctx?: Partial<Context>): Action[] {
+export function parseCommand(command: string, ctx?: Partial<Context>, depth = 0): Action[] {
   const actions: Action[] = [];
   try {
     if (typeof command !== 'string' || !command.trim()) return [{ type: 'unknown', raw: String(command ?? '') }];
@@ -176,8 +185,24 @@ export function parseCommand(command: string, ctx?: Partial<Context>): Action[] 
       const args = seg.slice(1);
       const raw = seg.join(' ');
 
+      // bash -c "…", powershell -Command "…", cmd /c …: parse the inner command too.
+      if (NESTED_SHELLS.has(bin)) {
+        const i = args.findIndex((a) => /^(-c|-command|\/c|\/k)$/i.test(a));
+        if (i >= 0 && args.length > i + 1 && depth < 3) {
+          actions.push(...parseCommand(args.slice(i + 1).join(' '), ctx, depth + 1).filter((a) => a.type !== 'unknown'));
+          continue;
+        }
+      }
+
       const inst = parseInstall(bin, args, raw, ctx);
-      if (inst.length) { actions.push(...inst); continue; }
+      if (inst.length) {
+        actions.push(...inst);
+        for (const a of inst)
+          if (a.type === 'install')
+            for (const p of a.packages)
+              if (AGENT_PACKAGES[p.name]) actions.push({ type: 'agent_cli', bin: AGENT_PACKAGES[p.name], flags: args.filter((x) => x.startsWith('-')), raw });
+        continue;
+      }
 
       if (NETWORK_BINS.has(bin) || inlineScriptNetwork(bin, args)) {
         actions.push({ type: 'network', bin, argv: args, raw });
@@ -188,11 +213,12 @@ export function parseCommand(command: string, ctx?: Partial<Context>): Action[] 
         continue;
       }
       if (DELETE_BINS.has(bin)) {
-        const flags = args.filter((a) => a.startsWith('-')).map((a) => a.toLowerCase());
+        const isFlag = (a: string) => a.startsWith('-') || /^\/[a-z]$/i.test(a);
+        const flags = args.filter(isFlag).map((a) => a.toLowerCase());
         const recursive =
           bin === 'rimraf' || bin === 'rmdir' || bin === 'rd' ||
           flags.some((f) => /^-[a-z]*r/i.test(f) && !f.startsWith('--') || f === '--recursive' || f === '-recurse' || f === '/s');
-        const paths = args.filter((a) => !a.startsWith('-') && !/^\/[sq]$/i.test(a));
+        const paths = args.filter((a) => !isFlag(a));
         actions.push({ type: 'fs_delete', paths, recursive, raw });
         continue;
       }
@@ -214,7 +240,13 @@ export function parseCommand(command: string, ctx?: Partial<Context>): Action[] 
         continue;
       }
       // Reads of files via shell (cat .env, type .env, Get-Content)
-      if (['cat', 'type', 'get-content', 'gc', 'less', 'more', 'head', 'tail', 'bat', 'xxd', 'base64', 'cp', 'copy', 'copy-item'].includes(bin)) {
+      if (['cp', 'copy', 'copy-item', 'mv', 'move', 'move-item'].includes(bin)) {
+        const files = args.filter((a) => !a.startsWith('-') && !isUrlish(a));
+        for (const a of files.slice(0, -1)) actions.push({ type: 'read', path: a });
+        if (files.length > 1) actions.push({ type: 'write', path: files[files.length - 1], content: '' });
+        continue;
+      }
+      if (['cat', 'type', 'get-content', 'gc', 'less', 'more', 'head', 'tail', 'bat', 'xxd', 'base64'].includes(bin)) {
         for (const a of args) if (!a.startsWith('-') && !isUrlish(a)) actions.push({ type: 'read', path: a });
         continue;
       }

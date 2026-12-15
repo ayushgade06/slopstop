@@ -35,7 +35,10 @@ export interface PackageFacts {
   releaseCount?: number;
   weeklyDownloads?: number | null;
   hasInstallScripts?: boolean;
+  /** MAL advisories covering every version. */
   osvMalicious: string[];
+  /** MAL advisories covering only specific versions (hijacked releases). */
+  osvMaliciousVersions?: { id: string; versions: string[] }[];
   nearestPopular?: { name: string; distance: number; weeklyDownloads: number; reason: string };
   inPopularList: boolean;
   inHallucinationList: boolean;

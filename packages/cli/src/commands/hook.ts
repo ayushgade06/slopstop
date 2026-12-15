@@ -53,8 +53,17 @@ export async function hookClaude(): Promise<number> {
     logError('hook', e);
     decision = failDecision(policy, 'internal error');
   }
+  const event = { agent: 'claude-code', sessionId: meta.session, cwd: meta.cwd, tool: meta.tool, kind: meta.kind, summary: meta.summary, decision };
   try {
-    store?.insertEvent({ agent: 'claude-code', sessionId: meta.session, cwd: meta.cwd, tool: meta.tool, kind: meta.kind, summary: meta.summary, decision });
+    try {
+      store ??= new Store();
+      store.insertEvent(event);
+    } catch {
+      // One retry: a burst of parallel hooks can contend for the database lock on first use.
+      await new Promise((r) => setTimeout(r, 50 + Math.random() * 150));
+      store ??= new Store();
+      store.insertEvent(event);
+    }
   } catch (e) {
     logError('hook:insert', e);
   } finally {

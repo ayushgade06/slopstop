@@ -93,7 +93,8 @@ export class Store {
   constructor(path = join(ensureHome(), 'slopstop.db')) {
     this.path = path;
     this.db = new DatabaseSync(path);
-    this.db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=3000; PRAGMA synchronous=NORMAL;');
+    // busy_timeout first: switching a fresh DB to WAL needs a lock that parallel hooks contend for.
+    this.db.exec('PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;');
     this.migrate();
   }
 

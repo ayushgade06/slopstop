@@ -124,7 +124,7 @@ export async function evaluate(input: CheckInput, deps: EngineDeps): Promise<Dec
   const command = input.kind === 'shell' ? input.command : '';
 
   const findings: Tagged[] = [];
-  const pkgJobs = new Map<string, { eco: Ecosystem; name: string; mcp?: string }>();
+  const pkgJobs = new Map<string, { eco: Ecosystem; name: string; mcp?: string; spec?: string }>();
 
   for (const a of actions) {
     findings.push(...commandRules(a, ctx, command));
@@ -137,7 +137,7 @@ export async function evaluate(input: CheckInput, deps: EngineDeps): Promise<Dec
       for (const p of a.packages) {
         if (p.source === 'registry') {
           const key = `${p.ecosystem}:${p.name}`;
-          if (!pkgJobs.has(key)) pkgJobs.set(key, { eco: p.ecosystem, name: p.name });
+          if (!pkgJobs.has(key)) pkgJobs.set(key, { eco: p.ecosystem, name: p.name, spec: p.spec });
         } else {
           const f = sourceRule(p);
           if (f) findings.push({ ...f, pkg: `${p.ecosystem}:${p.name || p.raw}` });
@@ -157,7 +157,7 @@ export async function evaluate(input: CheckInput, deps: EngineDeps): Promise<Dec
       const [key, job] = jobs[i];
       const { facts, errors, meta } = results[i];
       factsByKey[key] = facts;
-      const pf: Tagged[] = packageRules(facts, policy, now, { securityHolder: meta?.securityHolder }).map((f) => ({
+      const pf: Tagged[] = packageRules(facts, policy, now, { securityHolder: meta?.securityHolder, spec: job.spec }).map((f) => ({
         ...f,
         evidence: { ...f.evidence, package: job.name, ecosystem: job.eco },
         pkg: key,
