@@ -9,3 +9,6 @@ bench/.cache
 *.db-wal
 *.db-shm
 .DS_Store
+.deployxa/
+bench/.cache/
+bench/datasets/private/
