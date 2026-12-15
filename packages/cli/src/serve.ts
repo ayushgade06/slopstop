@@ -12,16 +12,18 @@ function here() {
 
 /** Find the built web app and bench results whether running from dist/ or from source. */
 export function locateAssets() {
+  // From source this is packages/cli/src; bundled it is dist/ or dist/chunks/ (code splitting).
   const h = here();
+  const dist = h.replace(/[\\/]chunks$/, '');
   const webCandidates = [
     process.env.SLOPSTOP_WEB_ROOT,
-    join(h, 'web'),
+    join(dist, 'web'),
     resolve(h, '../../../apps/web/dist'),
   ].filter(Boolean) as string[];
   const benchCandidates = [
     process.env.SLOPSTOP_BENCH_FILE,
+    join(dist, 'bench-latest.json'),
     resolve(h, '../../../bench/results/latest.json'),
-    join(h, 'bench-latest.json'),
   ].filter(Boolean) as string[];
   return {
     webRoot: webCandidates.find((p) => existsSync(join(p, 'index.html'))),

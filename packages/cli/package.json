@@ -4,15 +4,36 @@
   "description": "A pre-execution firewall for AI coding agents: stops hallucinated, typosquatted and malicious packages and dangerous agent actions, and tells the agent why.",
   "type": "module",
   "license": "MIT",
-  "bin": { "slopstop": "dist/slopstop.mjs" },
-  "files": ["dist"],
-  "engines": { "node": ">=22.13" },
-  "scripts": { "build": "node build.mjs" },
-  "dependencies": {
+  "bin": {
+    "slopstop": "dist/slopstop.mjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
     "@slopstop/engine": "1.0.0",
     "hono": "^4",
     "@hono/node-server": "^1",
     "zod": "^4",
     "@anthropic-ai/sdk": "*"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ayushgade06/slopstop.git"
+  },
+  "keywords": [
+    "ai",
+    "agents",
+    "claude-code",
+    "security",
+    "supply-chain",
+    "slopsquatting",
+    "hooks"
+  ]
 }

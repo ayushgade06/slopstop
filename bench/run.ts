@@ -252,7 +252,7 @@ if (ONLY.includes('hallucinated')) {
   results.hallucinated = {};
   for (const eco of ['npm', 'pypi'] as const) {
     const f = join(DS, 'private', `hallucinated-${eco}.txt`);
-    if (!existsSync(f)) continue;
+    if (!existsSync(f) || !lines(f).length) continue;
     registerDataset(`hallucinated-${eco}`, f, {
       ecosystem: eco,
       kind: 'hallucinated',
@@ -274,6 +274,19 @@ if (ONLY.includes('hallucinated')) {
       note: 'Names the model recommended that did not exist at harvest time.',
     };
   }
+}
+
+// The harvest itself is a result: how often did the model recommend a package that does not exist?
+const harvestFile = join(DS, 'hallucinated-summary.json');
+if (existsSync(harvestFile)) {
+  const h = JSON.parse(readFileSync(harvestFile, 'utf8'));
+  registerDataset('harvest-tasks', join(DS, 'harvest-tasks.jsonl'), {
+    ecosystem: 'mixed',
+    kind: 'harvest',
+    source: `300 coding tasks answered by ${h.model}`,
+    snapshotDate: h.harvestedAt,
+  });
+  results.harvest = { model: h.model, harvestedAt: h.harvestedAt, npm: h.npm, pypi: h.pypi };
 }
 
 // ---------- labeled commands ----------
@@ -390,6 +403,16 @@ if (results.hallucinated?.npm || results.hallucinated?.pypi) {
     label: 'Hallucinated packages stopped',
     value: pct(stopped / n),
     detail: `${stopped} of ${n} names an LLM recommended that do not exist`,
+  });
+}
+if (results.harvest) {
+  const h = results.harvest;
+  const rec = (h.npm?.recommended ?? 0) + (h.pypi?.recommended ?? 0);
+  const bad = (h.npm?.nonexistent ?? 0) + (h.pypi?.nonexistent ?? 0);
+  headline.push({
+    label: `Nonexistent names recommended by ${h.model}`,
+    value: `${bad} of ${rec}`,
+    detail: 'distinct npm + PyPI names it suggested for 300 coding tasks (own harvest)',
   });
 }
 if (results.malicious) {

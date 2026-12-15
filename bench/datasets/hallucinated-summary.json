@@ -1,0 +1,19 @@
+{
+  "model": "claude-haiku-5-5",
+  "harvestedAt": "2026-12-15",
+  "salt": "slopstop-v1",
+  "npm": {
+    "recommended": 213,
+    "nonexistent": 0,
+    "rate": 0
+  },
+  "pypi": {
+    "recommended": 189,
+    "nonexistent": 0,
+    "rate": 0
+  },
+  "hashes": {
+    "npm": [],
+    "pypi": []
+  }
+}

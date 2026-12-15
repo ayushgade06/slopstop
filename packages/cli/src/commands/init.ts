@@ -1,14 +1,24 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { CONFIG_FILE, defaultConfigFile } from '../config.ts';
+import { basename, dirname, join, resolve } from 'node:path';
+import { ENGINE_VERSION } from '@slopstop/engine';
+import { CONFIG_FILE, defaultConfigFile, slopstopHome } from '../config.ts';
 
 export const HOOK_MATCHER = 'Bash|PowerShell|Write|Edit|MultiEdit|Read|mcp__.*';
 const MARKER = 'slopstop';
 
+/** npx runs us from a cache that npm may clean; pin a copy under ~/.slopstop/app so the hook keeps working. */
+export function stableEntry(entry: string): string {
+  if (!/[\\/]_npx[\\/]/.test(entry)) return entry;
+  const dir = dirname(entry);
+  const target = join(slopstopHome(), 'app', ENGINE_VERSION);
+  cpSync(dir, target, { recursive: true });
+  return join(target, basename(entry));
+}
+
 /** Absolute command for the hook: node + this CLI's own entry file, so there is no npx cold start. */
 export function hookCommand(): string {
-  const entry = resolve(process.env.SLOPSTOP_ENTRY || process.argv[1]);
+  const entry = stableEntry(resolve(process.env.SLOPSTOP_ENTRY || process.argv[1]));
   const q = (s: string) => (/[\s"]/.test(s) ? `"${s.replace(/"/g, '\\"')}"` : s);
   // Forward slashes: Claude Code may run hook commands through Git Bash on Windows, where backslashes are escapes.
   const fwd = (s: string) => s.replace(/\\/g, '/');

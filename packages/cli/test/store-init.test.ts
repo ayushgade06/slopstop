@@ -267,3 +267,18 @@ describe('config', () => {
     expect(() => updateConfigFile(f, (c) => ({ ...c, mode: 'nope' as any }))).toThrow();
   });
 });
+
+describe('stableEntry', () => {
+  it('copies an npx-cache install to ~/.slopstop/app and leaves other paths alone', async () => {
+    const { stableEntry } = await import('../src/commands/init.ts');
+    process.env.SLOPSTOP_HOME = mkdtempSync(join(tmpdir(), 'slopstop-app-'));
+    const npx = join(mkdtempSync(join(tmpdir(), 'cache-')), '_npx', 'abc', 'dist');
+    mkdirSync(join(npx, 'chunks'), { recursive: true });
+    writeFileSync(join(npx, 'slopstop.mjs'), '//entry');
+    writeFileSync(join(npx, 'chunks', 'a.mjs'), '//chunk');
+    const e = stableEntry(join(npx, 'slopstop.mjs'));
+    expect(e.startsWith(process.env.SLOPSTOP_HOME)).toBe(true);
+    expect(existsSync(join(e, '..', 'chunks', 'a.mjs'))).toBe(true);
+    expect(stableEntry('/opt/x/slopstop.mjs')).toBe('/opt/x/slopstop.mjs');
+  });
+});
