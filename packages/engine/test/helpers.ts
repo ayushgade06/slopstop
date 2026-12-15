@@ -27,15 +27,17 @@ export function fakeFetcher(
     });
     if (opts.fail?.test(url)) throw new Error('network down');
     if (url.startsWith('https://api.osv.dev')) {
-      const { package: p } = JSON.parse(init!.body!);
+      // Versioned /v1/query: `mal` advisories affect every version, `malVersions` only the listed ones.
+      const { version, package: p } = JSON.parse(init!.body!).queries[0];
       const key = `${p.ecosystem === 'npm' ? 'npm' : 'pypi'}:${p.name}`;
       const scoped = (table[key] as any)?.malVersions as Record<string, string[]> | undefined;
-      return res(200, {
-        vulns: [
-          ...(table[key]?.mal ?? []).map((id) => ({ id })),
-          ...Object.entries(scoped ?? {}).map(([id, versions]) => ({ id, affected: [{ versions }] })),
-        ],
-      });
+      const ids = [
+        ...(table[key]?.mal ?? []),
+        ...Object.entries(scoped ?? {})
+          .filter(([, vs]) => vs.includes(version))
+          .map(([id]) => id),
+      ];
+      return res(200, { results: [{ vulns: ids.map((id) => ({ id })) }] });
     }
     if (url.includes('/-/v1/search')) {
       return res(200, { objects: (opts.search ?? []).map((name) => ({ package: { name } })) });

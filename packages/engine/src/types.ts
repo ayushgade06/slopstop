@@ -38,13 +38,13 @@ export interface PackageFacts {
   exists: boolean;
   createdAt?: string;
   latestVersion?: string;
+  /** The version this install would get: the exact version requested, else the latest release. */
+  resolvedVersion?: string;
   releaseCount?: number;
   weeklyDownloads?: number | null;
   hasInstallScripts?: boolean;
-  /** MAL advisories covering every version. */
+  /** MAL advisories (OSSF malicious-packages, via OSV) that affect resolvedVersion. */
   osvMalicious: string[];
-  /** MAL advisories covering only specific versions (hijacked releases). */
-  osvMaliciousVersions?: { id: string; versions: string[] }[];
   nearestPopular?: { name: string; distance: number; weeklyDownloads: number; reason: string };
   inPopularList: boolean;
   inHallucinationList: boolean;

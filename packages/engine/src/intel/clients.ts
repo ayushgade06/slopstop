@@ -30,13 +30,12 @@ async function getJson(
   source: string,
   url: string,
   init?: Parameters<Fetcher>[1],
+  minTimeoutMs = 0,
 ): Promise<{ status: number; body: any }> {
   let res: Awaited<ReturnType<Fetcher>>;
+  const signal = AbortSignal.timeout(Math.max(deps.timeoutMs ?? SOURCE_TIMEOUT_MS, minTimeoutMs));
   try {
-    res = await deps.fetcher(url, {
-      ...init,
-      signal: AbortSignal.timeout(deps.timeoutMs ?? SOURCE_TIMEOUT_MS),
-    });
+    res = await deps.fetcher(url, { ...init, signal });
   } catch (e) {
     throw new SourceUnavailable(
       source,
@@ -53,7 +52,7 @@ async function getJson(
   try {
     return { status: res.status, body: await res.json() };
   } catch {
-    throw new SourceUnavailable(source, 'invalid JSON');
+    throw new SourceUnavailable(source, signal.aborted ? 'timeout' : 'invalid JSON');
   }
 }
 
@@ -179,61 +178,37 @@ export function pypiDownloads(deps: IntelDeps, name: string) {
   );
 }
 
-export interface OsvMal {
-  /** Advisories that cover every version of the package. */
-  all: string[];
-  /** Advisories that cover only listed versions (e.g. a hijacked release of a popular package). */
-  scoped: { id: string; versions: string[] }[];
-}
+/**
+ * MAL-* advisories (OSSF malicious-packages) that affect one exact version. OSV matches the version
+ * server-side, so hijacked releases of a popular package (axios 1.14.1) hit while its clean releases don't.
+ * Asking about one version also stays fast for packages with hundreds of CVEs, where an unversioned
+ * query takes seconds.
+ */
+/** OSV's server time varies (0.5–1.5 s); it runs after the registry lookup, inside the hook's 2.5 s deadline. */
+const OSV_TIMEOUT_MS = 2000;
 
-type OsvVuln = {
-  id: string;
-  aliases?: string[];
-  affected?: { versions?: string[]; ranges?: { events?: Record<string, string>[] }[] }[];
-};
-
-/** An advisory is version-scoped when it lists explicit versions and no open-ended range. */
-function scopedVersions(v: OsvVuln): string[] | null {
-  const aff = v.affected ?? [];
-  if (!aff.length) return null;
-  const versions: string[] = [];
-  for (const a of aff) {
-    const openRange = (a.ranges ?? []).some((r) => {
-      const ev = r.events ?? [];
-      return (
-        ev.some((e) => 'introduced' in e) &&
-        !ev.some((e) => 'fixed' in e || 'last_affected' in e || 'limit' in e)
-      );
-    });
-    if (openRange || !a.versions?.length) return null;
-    versions.push(...a.versions);
-  }
-  return versions;
-}
-
-export function osvMalicious(deps: IntelDeps, ecosystem: Ecosystem, name: string) {
+export function osvMalicious(deps: IntelDeps, ecosystem: Ecosystem, name: string, version: string) {
   const eco = ecosystem === 'npm' ? 'npm' : 'PyPI';
-  return cached<OsvMal>(
+  return cached<string[]>(
     deps,
-    `osv2:${eco}:${name}`,
+    `osv5:${eco}:${name}@${version}`,
     () => TTL.osv,
     async () => {
-      const { body } = await getJson(deps, 'osv', 'https://api.osv.dev/v1/query', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ package: { name, ecosystem: eco } }),
-      });
-      const vulns = (body?.vulns ?? []) as OsvVuln[];
-      const all = new Set<string>();
-      const scoped: OsvMal['scoped'] = [];
-      for (const v of vulns) {
-        const id = [v.id, ...(v.aliases ?? [])].find((x) => x.startsWith('MAL-'));
-        if (!id) continue;
-        const versions = scopedVersions(v);
-        if (versions) scoped.push({ id, versions });
-        else all.add(id);
-      }
-      return { all: [...all].sort(), scoped };
+      // querybatch returns ids only; /v1/query returns every matching CVE in full (300 KB+ for old axios).
+      // MAL advisories are listed under their own MAL-* id.
+      const { body } = await getJson(
+        deps,
+        'osv',
+        'https://api.osv.dev/v1/querybatch',
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ queries: [{ version, package: { name, ecosystem: eco } }] }),
+        },
+        OSV_TIMEOUT_MS,
+      );
+      const vulns = (body?.results?.[0]?.vulns ?? []) as { id: string }[];
+      return [...new Set(vulns.map((v) => v.id).filter((id) => id.startsWith('MAL-')))].sort();
     },
   );
 }

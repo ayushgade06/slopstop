@@ -5,6 +5,9 @@ import type { PackageFacts, Verdict } from '../src/types.ts';
 import { daysAgo, deps, type FakePkg, fakeFetcher, NOW } from './helpers.ts';
 
 const TABLE: Record<string, FakePkg> = {
+  // Popular packages: their popularity comes from the snapshot; the registry still reports their versions.
+  'npm:lodash': { created: daysAgo(5000) },
+  'pypi:requests': { created: daysAgo(5000) },
   'npm:clean-a': { downloads: 50_000 },
   'npm:clean-b': { downloads: 9_000 },
   'npm:clean-c': { downloads: 1_000_000 },
@@ -560,7 +563,53 @@ describe('SS-PKG-002 hijacked releases (version-scoped advisories)', () => {
     );
     expect(d.verdict).toBe('STOP');
     expect(d.findings.find((f) => f.ruleId === 'SS-PKG-002')?.evidence).toMatchObject({
-      maliciousVersions: ['1.14.1'],
+      osv: ['MAL-2026-1'],
+      version: '1.14.1',
+      requested: '1.14.1',
     });
+  });
+
+  it('a bare install is stopped when the latest release is the hijacked one', async () => {
+    const t = { 'npm:axios-like': { ...table['npm:axios-like'], latest: '1.14.1' } } as any;
+    const d = await evaluate(
+      { kind: 'shell', command: 'npm i axios-like' },
+      deps(fakeFetcher(t), {}, { suggest: false }),
+    );
+    expect(d.verdict).toBe('STOP');
+    expect(d.findings.find((f) => f.ruleId === 'SS-PKG-002')?.evidence).toMatchObject({
+      osv: ['MAL-2026-1'],
+      version: '1.14.1',
+      requested: 'latest',
+    });
+  });
+  it('asks OSV about the exact version requested, not the latest', async () => {
+    const calls: string[] = [];
+    const bodies: string[] = [];
+    const f = fakeFetcher(table, { calls });
+    const spy: typeof f = (url, init) => {
+      if (url.includes('osv.dev')) bodies.push(String(init?.body));
+      return f(url, init);
+    };
+    await evaluate({ kind: 'shell', command: 'npm i axios-like@1.14.1' }, deps(spy, {}, { suggest: false }));
+    expect(bodies).toHaveLength(1);
+    expect(JSON.parse(bodies[0]).queries[0]).toMatchObject({
+      version: '1.14.1',
+      package: { name: 'axios-like' },
+    });
+  });
+  it('a range spec is checked against the latest release', async () => {
+    const d = await evaluate(
+      { kind: 'shell', command: 'npm i axios-like@^1.0.0' },
+      deps(fakeFetcher(table), {}, { suggest: false }),
+    );
+    expect(d.findings.map((f) => f.ruleId)).not.toContain('SS-PKG-002');
+  });
+  it('nonexistent packages skip OSV entirely', async () => {
+    const calls: string[] = [];
+    await evaluate(
+      { kind: 'shell', command: 'npm i no-such-pkg-xyz' },
+      deps(fakeFetcher({}, { calls }), {}, { suggest: false }),
+    );
+    expect(calls.some((u) => u.includes('osv.dev'))).toBe(false);
   });
 });

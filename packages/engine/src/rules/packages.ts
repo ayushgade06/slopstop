@@ -41,33 +41,21 @@ export function packageRules(
     });
   }
 
-  // Hijacked releases of an otherwise legitimate package: STOP only when that exact version is requested.
-  const bad = (facts.osvMaliciousVersions ?? []).filter(
-    (a) => opts.spec && a.versions.includes(opts.spec.replace(/^[=v]+/, '')),
-  );
-  if (bad.length && !facts.osvMalicious.length) {
-    out.push({
-      ruleId: 'SS-PKG-002',
-      verdict: 'STOP',
-      title: `${q}@${opts.spec} is a known malicious release`,
-      detail: `OSV lists ${bad.map((a) => a.id).join(', ')} for these versions of ${q}: ${[...new Set(bad.flatMap((a) => a.versions))].join(', ')}. Install a different version.`,
-      evidence: {
-        osv: bad.map((a) => a.id),
-        maliciousVersions: [...new Set(bad.flatMap((a) => a.versions))],
-        requested: opts.spec,
-      },
-    });
-  }
   if (facts.osvMalicious.length || opts.securityHolder) {
     out.push({
       ruleId: 'SS-PKG-002',
       verdict: 'STOP',
-      title: `${q} is a known malicious package`,
+      title:
+        facts.resolvedVersion && opts.spec
+          ? `${q}@${facts.resolvedVersion} is a known malicious release`
+          : `${q} is a known malicious package`,
       detail: facts.osvMalicious.length
-        ? `OSV lists ${facts.osvMalicious.join(', ')} for ${eco} package ${q}.`
+        ? `OSV lists ${facts.osvMalicious.join(', ')} for ${eco} package ${q} ${facts.resolvedVersion}${opts.spec ? '' : ' (the version this install would get)'}. Do not install it; pick a different version or package.`
         : `npm replaced ${q} with a security holding package (${facts.latestVersion}), which it does after removing malware.`,
       evidence: {
         osv: facts.osvMalicious,
+        version: facts.resolvedVersion,
+        requested: opts.spec ?? 'latest',
         securityHolder: Boolean(opts.securityHolder),
         latestVersion: facts.latestVersion,
       },

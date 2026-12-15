@@ -190,6 +190,7 @@ export async function evaluate(input: CheckInput, deps: EngineDeps): Promise<Dec
       gatherFacts(j.eco, j.name, deps, {
         popularTopN: policy.thresholds.popularTopN,
         typoMaxDistance: policy.thresholds.typoMaxDistance,
+        spec: j.spec,
       }),
     );
     for (let i = 0; i < jobs.length; i++) {
