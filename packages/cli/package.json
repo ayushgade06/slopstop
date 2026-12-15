@@ -1,0 +1,18 @@
+{
+  "name": "slopstop-cli",
+  "version": "1.0.0",
+  "description": "A pre-execution firewall for AI coding agents: stops hallucinated, typosquatted and malicious packages and dangerous agent actions, and tells the agent why.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "slopstop": "dist/slopstop.mjs" },
+  "files": ["dist"],
+  "engines": { "node": ">=22.13" },
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "@slopstop/engine": "1.0.0",
+    "hono": "^4",
+    "@hono/node-server": "^1",
+    "zod": "^4",
+    "@anthropic-ai/sdk": "*"
+  }
+}
