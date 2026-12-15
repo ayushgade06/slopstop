@@ -48,7 +48,9 @@ async function main(argv: string[]): Promise<number> {
       return 0;
     case 'hook': {
       if (rest[0] !== 'claude') {
-        console.error('Only "slopstop hook claude" is supported. Other agents: use the PATH shims (slopstop shim install).');
+        console.error(
+          'Only "slopstop hook claude" is supported. Other agents: use the PATH shims (slopstop shim install).',
+        );
         return 2;
       }
       const { hookClaude } = await import('./commands/hook.ts');
@@ -56,15 +58,24 @@ async function main(argv: string[]): Promise<number> {
     }
     case 'gate': {
       const dd = rest.indexOf('--');
-      const { values } = parseArgs({ args: dd >= 0 ? rest.slice(0, dd) : rest, options: { tool: { type: 'string' } }, strict: false });
+      const { values } = parseArgs({
+        args: dd >= 0 ? rest.slice(0, dd) : rest,
+        options: { tool: { type: 'string' } },
+        strict: false,
+      });
       const { gate } = await import('./commands/shim.ts');
       return gate(String(values.tool ?? ''), dd >= 0 ? rest.slice(dd + 1) : []);
     }
     case 'init': {
-      const { values } = parseArgs({ args: rest, options: { user: { type: 'boolean' }, 'no-config': { type: 'boolean' }, cwd: { type: 'string' } } });
+      const { values } = parseArgs({
+        args: rest,
+        options: { user: { type: 'boolean' }, 'no-config': { type: 'boolean' }, cwd: { type: 'string' } },
+      });
       const { init } = await import('./commands/init.ts');
       const r = init({ cwd: values.cwd ?? process.cwd(), user: values.user, noConfig: values['no-config'] });
-      console.log(`${r.changed ? '✓ Installed' : '✓ Already installed'}: Claude Code PreToolUse hook in ${r.settingsFile}`);
+      console.log(
+        `${r.changed ? '✓ Installed' : '✓ Already installed'}: Claude Code PreToolUse hook in ${r.settingsFile}`,
+      );
       if (r.backup) console.log(`  backup of the original: ${r.backup}`);
       if (r.configFile) console.log(`  policy: ${r.configFile}`);
       console.log('\nNext: run your agent as usual. Open the Flight Recorder with: slopstop serve');
@@ -75,11 +86,22 @@ async function main(argv: string[]): Promise<number> {
       const { values, positionals } = parseArgs({
         args: rest,
         allowPositionals: true,
-        options: { json: { type: 'boolean' }, write: { type: 'string' }, 'content-file': { type: 'string' }, read: { type: 'string' }, cwd: { type: 'string' }, offline: { type: 'boolean' } },
+        options: {
+          json: { type: 'boolean' },
+          write: { type: 'string' },
+          'content-file': { type: 'string' },
+          read: { type: 'string' },
+          cwd: { type: 'string' },
+          offline: { type: 'boolean' },
+        },
       });
       const { check } = await import('./commands/check.ts');
       const input = values.write
-        ? { kind: 'write' as const, path: values.write, content: values['content-file'] ? readFileSync(values['content-file'], 'utf8') : '' }
+        ? {
+            kind: 'write' as const,
+            path: values.write,
+            content: values['content-file'] ? readFileSync(values['content-file'], 'utf8') : '',
+          }
         : values.read
           ? { kind: 'read' as const, path: values.read }
           : { kind: 'shell' as const, command: positionals.join(' ') };
@@ -93,22 +115,31 @@ async function main(argv: string[]): Promise<number> {
         const c = process.stdout.isTTY ? VCOLOR[d.verdict] : '';
         const r = process.stdout.isTTY ? '\x1b[0m' : '';
         console.log(`${c}${SHAPE[d.verdict]} ${d.verdict}${r}  ${d.humanMessage}  (${d.latencyMs} ms)`);
-        for (const f of d.findings) console.log(`  ${SHAPE[f.verdict]} ${f.ruleId}${f.suppressed ? ' (allowlisted)' : ''}: ${f.title}`);
+        for (const f of d.findings)
+          console.log(`  ${SHAPE[f.verdict]} ${f.ruleId}${f.suppressed ? ' (allowlisted)' : ''}: ${f.title}`);
         if (d.agentMessage) console.log(`\nTo the agent:\n  ${d.agentMessage}`);
       }
       return d.verdict === 'STOP' ? 1 : 0;
     }
     case 'serve': {
-      const { values } = parseArgs({ args: rest, options: { port: { type: 'string' }, public: { type: 'boolean' }, open: { type: 'boolean' } } });
+      const { values } = parseArgs({
+        args: rest,
+        options: { port: { type: 'string' }, public: { type: 'boolean' }, open: { type: 'boolean' } },
+      });
       const { serve } = await import('./serve.ts');
-      await serve({ port: values.port ? Number(values.port) : undefined, mode: values.public ? 'public' : undefined });
+      await serve({
+        port: values.port ? Number(values.port) : undefined,
+        mode: values.public ? 'public' : undefined,
+      });
       return -1; // keep running
     }
     case 'shim': {
       const m = await import('./commands/shim.ts');
       if (rest[0] === 'install') {
         const r = m.installShims();
-        console.log(`✓ Wrote ${r.files.length} shims to ${r.dir}\n\nPut them first on your PATH:\n  ${r.pathLine}`);
+        console.log(
+          `✓ Wrote ${r.files.length} shims to ${r.dir}\n\nPut them first on your PATH:\n  ${r.pathLine}`,
+        );
         return 0;
       }
       if (rest[0] === 'uninstall') {
@@ -116,7 +147,9 @@ async function main(argv: string[]): Promise<number> {
         console.log('✓ Shims removed. Remove the PATH entry yourself if you added one.');
         return 0;
       }
-      console.log(`Shim dir: ${m.shimDir()}\nInstalled: ${m.listShims().length ? m.listShims().join(', ') : 'none'}\nActive on PATH: ${m.shimsActive() ? 'yes' : 'no'}`);
+      console.log(
+        `Shim dir: ${m.shimDir()}\nInstalled: ${m.listShims().length ? m.listShims().join(', ') : 'none'}\nActive on PATH: ${m.shimsActive() ? 'yes' : 'no'}`,
+      );
       return 0;
     }
     case 'doctor': {

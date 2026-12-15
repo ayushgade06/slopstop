@@ -1,19 +1,37 @@
 import { spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { createInterface } from 'node:readline/promises';
 import { delimiter, join, resolve } from 'node:path';
+import { createInterface } from 'node:readline/promises';
+import type { Decision } from '@slopstop/engine';
 import { loadConfig, slopstopHome } from '../config.ts';
 import { evaluateWithDeadline, failDecision, logError, makeContext, nodeFetcher } from '../runtime.ts';
 import { SqliteCache, Store } from '../store.ts';
 
-export const SHIM_TOOLS = ['npm', 'npx', 'pnpm', 'yarn', 'bun', 'bunx', 'pip', 'pip3', 'uv', 'uvx', 'poetry', 'pipx'];
+export const SHIM_TOOLS = [
+  'npm',
+  'npx',
+  'pnpm',
+  'yarn',
+  'bun',
+  'bunx',
+  'pip',
+  'pip3',
+  'uv',
+  'uvx',
+  'poetry',
+  'pipx',
+];
 export const EXIT_BLOCKED = 126;
 
 export function shimDir() {
   return join(slopstopHome(), 'bin');
 }
 
-export function installShims(entry = resolve(process.env.SLOPSTOP_ENTRY || process.argv[1])): { dir: string; files: string[]; pathLine: string } {
+export function installShims(entry = resolve(process.env.SLOPSTOP_ENTRY || process.argv[1])): {
+  dir: string;
+  files: string[];
+  pathLine: string;
+} {
   const dir = shimDir();
   mkdirSync(dir, { recursive: true });
   const node = process.execPath;
@@ -25,9 +43,15 @@ export function installShims(entry = resolve(process.env.SLOPSTOP_ENTRY || proce
     files.push(sh);
     if (process.platform === 'win32') {
       const cmd = join(dir, `${tool}.cmd`);
-      writeFileSync(cmd, `@echo off\r\nrem slopstop shim\r\n"${node}" "${entry}" gate --tool ${tool} -- %*\r\nexit /b %ERRORLEVEL%\r\n`);
+      writeFileSync(
+        cmd,
+        `@echo off\r\nrem slopstop shim\r\n"${node}" "${entry}" gate --tool ${tool} -- %*\r\nexit /b %ERRORLEVEL%\r\n`,
+      );
       const ps1 = join(dir, `${tool}.ps1`);
-      writeFileSync(ps1, `# slopstop shim\n& "${node}" "${entry}" gate --tool ${tool} -- @args\nexit $LASTEXITCODE\n`);
+      writeFileSync(
+        ps1,
+        `# slopstop shim\n& "${node}" "${entry}" gate --tool ${tool} -- @args\nexit $LASTEXITCODE\n`,
+      );
       files.push(cmd, ps1);
     }
   }
@@ -52,7 +76,10 @@ export function shimsActive(): boolean {
 /** Find the real binary on PATH, skipping the shim directory. */
 export function resolveReal(tool: string): string | null {
   const shim = resolve(shimDir()).toLowerCase();
-  const exts = process.platform === 'win32' ? (process.env.PATHEXT ?? '.EXE;.CMD;.BAT').split(';').map((e) => e.toLowerCase()) : [''];
+  const exts =
+    process.platform === 'win32'
+      ? (process.env.PATHEXT ?? '.EXE;.CMD;.BAT').split(';').map((e) => e.toLowerCase())
+      : [''];
   for (const d of (process.env.PATH ?? '').split(delimiter)) {
     if (!d || resolve(d).toLowerCase() === shim) continue;
     for (const ext of exts) {
@@ -77,16 +104,27 @@ export async function gate(tool: string, args: string[]): Promise<number> {
   const { policy } = loadConfig(cwd);
   const command = [tool, ...args.map(quoteArg)].join(' ');
   let store: Store | undefined;
-  let decision;
+  let decision: Decision;
   try {
     store = new Store();
-    decision = await evaluateWithDeadline({ kind: 'shell', command }, { fetcher: nodeFetcher, cache: new SqliteCache(store), policy, ctx: makeContext(cwd) });
+    decision = await evaluateWithDeadline(
+      { kind: 'shell', command },
+      { fetcher: nodeFetcher, cache: new SqliteCache(store), policy, ctx: makeContext(cwd) },
+    );
   } catch (e) {
     logError('gate', e);
     decision = failDecision(policy, 'internal error', { kind: 'shell', command });
   }
   try {
-    store?.insertEvent({ agent: 'shim', sessionId: `shim-${process.ppid}`, cwd, tool, kind: 'shell', summary: command, decision });
+    store?.insertEvent({
+      agent: 'shim',
+      sessionId: `shim-${process.ppid}`,
+      cwd,
+      tool,
+      kind: 'shell',
+      summary: command,
+      decision,
+    });
   } catch (e) {
     logError('gate:insert', e);
   } finally {
@@ -106,7 +144,9 @@ export async function gate(tool: string, args: string[]): Promise<number> {
       rl.close();
       if (ans !== 'y' && ans !== 'yes') return EXIT_BLOCKED;
     } else {
-      process.stderr.write('Not a terminal, so the HOLD blocks. Set SLOPSTOP_HOLD=allow to let HOLDs through.\n');
+      process.stderr.write(
+        'Not a terminal, so the HOLD blocks. Set SLOPSTOP_HOLD=allow to let HOLDs through.\n',
+      );
       return EXIT_BLOCKED;
     }
   }

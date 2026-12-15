@@ -54,7 +54,9 @@ function readPartial(file: string, warnings: string[]): PartialPolicy | undefine
   try {
     const parsed = PolicySchema.safeParse(JSON.parse(readFileSync(file, 'utf8')));
     if (!parsed.success) {
-      warnings.push(`${file} is invalid and was ignored: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);
+      warnings.push(
+        `${file} is invalid and was ignored: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`,
+      );
       return undefined;
     }
     return parsed.data;
@@ -64,20 +66,49 @@ function readPartial(file: string, warnings: string[]): PartialPolicy | undefine
   }
 }
 
-function merge(base: Policy, p: PartialPolicy | undefined, tag: 'user' | 'repo', prov: LoadedConfig['provenance']): Policy {
+function merge(
+  base: Policy,
+  p: PartialPolicy | undefined,
+  tag: 'user' | 'repo',
+  prov: LoadedConfig['provenance'],
+): Policy {
   if (!p) return base;
   const out: Policy = structuredClone(base);
-  if (p.mode) { out.mode = p.mode; prov.mode = tag; }
-  if (p.failPolicy) { out.failPolicy = p.failPolicy; prov.failPolicy = tag; }
-  if (p.rules) for (const [k, v] of Object.entries(p.rules)) { out.rules[k] = v; prov[`rules.${k}`] = tag; }
-  if (p.thresholds) for (const [k, v] of Object.entries(p.thresholds)) if (v !== undefined) { (out.thresholds as any)[k] = v; prov[`thresholds.${k}`] = tag; }
+  if (p.mode) {
+    out.mode = p.mode;
+    prov.mode = tag;
+  }
+  if (p.failPolicy) {
+    out.failPolicy = p.failPolicy;
+    prov.failPolicy = tag;
+  }
+  if (p.rules)
+    for (const [k, v] of Object.entries(p.rules)) {
+      out.rules[k] = v;
+      prov[`rules.${k}`] = tag;
+    }
+  if (p.thresholds)
+    for (const [k, v] of Object.entries(p.thresholds))
+      if (v !== undefined) {
+        (out.thresholds as any)[k] = v;
+        prov[`thresholds.${k}`] = tag;
+      }
   if (p.allow) {
     for (const k of ['packages', 'paths', 'commands'] as const) {
-      if (p.allow[k]) { out.allow[k] = [...new Set([...out.allow[k], ...p.allow[k]!])]; prov[`allow.${k}`] = tag; }
+      if (p.allow[k]) {
+        out.allow[k] = [...new Set([...out.allow[k], ...p.allow[k]!])];
+        prov[`allow.${k}`] = tag;
+      }
     }
   }
-  if (p.protectedPaths) { out.protectedPaths = [...new Set([...out.protectedPaths, ...p.protectedPaths])]; prov.protectedPaths = tag; }
-  if (p.llm?.enabled !== undefined) { out.llm.enabled = p.llm.enabled; prov['llm.enabled'] = tag; }
+  if (p.protectedPaths) {
+    out.protectedPaths = [...new Set([...out.protectedPaths, ...p.protectedPaths])];
+    prov.protectedPaths = tag;
+  }
+  if (p.llm?.enabled !== undefined) {
+    out.llm.enabled = p.llm.enabled;
+    prov['llm.enabled'] = tag;
+  }
   return out;
 }
 
@@ -91,7 +122,12 @@ export function loadConfig(cwd: string): LoadedConfig {
   policy = merge(policy, readPartial(userFile, warnings), 'user', prov);
   const repoExists = repoFile && existsSync(repoFile);
   policy = merge(policy, repoExists ? readPartial(repoFile, warnings) : undefined, 'repo', prov);
-  return { policy, provenance: prov, files: { user: userFile, repo: repoExists ? repoFile : null }, warnings };
+  return {
+    policy,
+    provenance: prov,
+    files: { user: userFile, repo: repoExists ? repoFile : null },
+    warnings,
+  };
 }
 
 /** Writable target: the repo config if one exists, otherwise the user config. */

@@ -25,15 +25,30 @@ export interface IntelDeps {
   timeoutMs?: number;
 }
 
-async function getJson(deps: IntelDeps, source: string, url: string, init?: Parameters<Fetcher>[1]): Promise<{ status: number; body: any }> {
+async function getJson(
+  deps: IntelDeps,
+  source: string,
+  url: string,
+  init?: Parameters<Fetcher>[1],
+): Promise<{ status: number; body: any }> {
   let res: Awaited<ReturnType<Fetcher>>;
   try {
-    res = await deps.fetcher(url, { ...init, signal: AbortSignal.timeout(deps.timeoutMs ?? SOURCE_TIMEOUT_MS) });
+    res = await deps.fetcher(url, {
+      ...init,
+      signal: AbortSignal.timeout(deps.timeoutMs ?? SOURCE_TIMEOUT_MS),
+    });
   } catch (e) {
-    throw new SourceUnavailable(source, (e as Error).name === 'TimeoutError' ? 'timeout' : (e as Error).message);
+    throw new SourceUnavailable(
+      source,
+      (e as Error).name === 'TimeoutError' ? 'timeout' : (e as Error).message,
+    );
   }
   if (res.status === 404) return { status: 404, body: null };
-  if (res.status === 429) throw new SourceUnavailable(source, `rate limited (retry-after ${res.headers.get('retry-after') ?? '?'})`);
+  if (res.status === 429)
+    throw new SourceUnavailable(
+      source,
+      `rate limited (retry-after ${res.headers.get('retry-after') ?? '?'})`,
+    );
   if (res.status >= 400) throw new SourceUnavailable(source, `HTTP ${res.status}`);
   try {
     return { status: res.status, body: await res.json() };
@@ -76,7 +91,8 @@ export function npmMeta(deps: IntelDeps, name: string) {
     async () => {
       const enc = name.startsWith('@') ? `@${encodeURIComponent(name.slice(1))}` : encodeURIComponent(name);
       const { status, body } = await getJson(deps, 'npm-registry', `https://registry.npmjs.org/${enc}`);
-      if (status === 404 || !body || !body.versions || !Object.keys(body.versions).length) return { exists: false };
+      if (status === 404 || !body || !body.versions || !Object.keys(body.versions).length)
+        return { exists: false };
       const latest = body['dist-tags']?.latest as string | undefined;
       const scripts = (latest && body.versions[latest]?.scripts) || {};
       return {
@@ -98,7 +114,11 @@ export function npmDownloads(deps: IntelDeps, name: string) {
     `npm:dl:${name}`,
     () => TTL.downloads,
     async () => {
-      const { status, body } = await getJson(deps, 'npm-downloads', `https://api.npmjs.org/downloads/point/last-week/${name}`);
+      const { status, body } = await getJson(
+        deps,
+        'npm-downloads',
+        `https://api.npmjs.org/downloads/point/last-week/${name}`,
+      );
       if (status === 404 || !body) return null;
       return typeof body.downloads === 'number' ? body.downloads : null;
     },
@@ -111,9 +131,16 @@ export function pypiMeta(deps: IntelDeps, name: string) {
     `pypi:meta:${name}`,
     (v) => (v.exists ? TTL.meta : TTL.negative),
     async () => {
-      const { status, body } = await getJson(deps, 'pypi', `https://pypi.org/pypi/${encodeURIComponent(name)}/json`);
+      const { status, body } = await getJson(
+        deps,
+        'pypi',
+        `https://pypi.org/pypi/${encodeURIComponent(name)}/json`,
+      );
       if (status === 404 || !body) return { exists: false };
-      const releases = (body.releases ?? {}) as Record<string, { upload_time_iso_8601?: string; upload_time?: string }[]>;
+      const releases = (body.releases ?? {}) as Record<
+        string,
+        { upload_time_iso_8601?: string; upload_time?: string }[]
+      >;
       let earliest: string | undefined;
       let count = 0;
       for (const files of Object.values(releases)) {
@@ -141,7 +168,11 @@ export function pypiDownloads(deps: IntelDeps, name: string) {
     `pypi:dl:${name}`,
     () => TTL.downloads,
     async () => {
-      const { status, body } = await getJson(deps, 'pypistats', `https://pypistats.org/api/packages/${encodeURIComponent(name)}/recent`);
+      const { status, body } = await getJson(
+        deps,
+        'pypistats',
+        `https://pypistats.org/api/packages/${encodeURIComponent(name)}/recent`,
+      );
       if (status === 404 || !body) return null;
       return typeof body.data?.last_week === 'number' ? body.data.last_week : null;
     },
@@ -155,7 +186,11 @@ export interface OsvMal {
   scoped: { id: string; versions: string[] }[];
 }
 
-type OsvVuln = { id: string; aliases?: string[]; affected?: { versions?: string[]; ranges?: { events?: Record<string, string>[] }[] }[] };
+type OsvVuln = {
+  id: string;
+  aliases?: string[];
+  affected?: { versions?: string[]; ranges?: { events?: Record<string, string>[] }[] }[];
+};
 
 /** An advisory is version-scoped when it lists explicit versions and no open-ended range. */
 function scopedVersions(v: OsvVuln): string[] | null {
@@ -165,7 +200,10 @@ function scopedVersions(v: OsvVuln): string[] | null {
   for (const a of aff) {
     const openRange = (a.ranges ?? []).some((r) => {
       const ev = r.events ?? [];
-      return ev.some((e) => 'introduced' in e) && !ev.some((e) => 'fixed' in e || 'last_affected' in e || 'limit' in e);
+      return (
+        ev.some((e) => 'introduced' in e) &&
+        !ev.some((e) => 'fixed' in e || 'last_affected' in e || 'limit' in e)
+      );
     });
     if (openRange || !a.versions?.length) return null;
     versions.push(...a.versions);

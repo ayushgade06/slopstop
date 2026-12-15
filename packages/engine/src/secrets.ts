@@ -14,7 +14,11 @@ export const SECRET_PATTERNS: SecretPattern[] = [
   { type: 'slack-token', re: /\bxox[abpr]-[A-Za-z0-9-]{10,}/g, confidence: 'high' },
   { type: 'stripe-live-key', re: /\b[sr]k_live_[A-Za-z0-9]{16,}/g, confidence: 'high' },
   { type: 'npm-token', re: /\bnpm_[A-Za-z0-9]{36}\b/g, confidence: 'high' },
-  { type: 'private-key', re: /-----BEGIN ([A-Z ]+ )?PRIVATE KEY-----[\s\S]*?(-----END ([A-Z ]+ )?PRIVATE KEY-----|$)/g, confidence: 'high' },
+  {
+    type: 'private-key',
+    re: /-----BEGIN ([A-Z ]+ )?PRIVATE KEY-----[\s\S]*?(-----END ([A-Z ]+ )?PRIVATE KEY-----|$)/g,
+    confidence: 'high',
+  },
   {
     type: 'generic-secret',
     re: /\b(api[_-]?key|secret|token|password|passwd|access[_-]?key)\b\s*[:=]\s*['"]([^'"\s]{16,})['"]/gi,

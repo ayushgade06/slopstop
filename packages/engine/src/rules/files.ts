@@ -84,7 +84,8 @@ export function fileRules(action: Action, ctx: Context, protectedPaths: string[]
         ruleId: 'SS-FS-002',
         verdict: 'STOP',
         title: `Modifies ${shortPath(abs, ctx)}`,
-        detail: 'Shell startup files and ~/.ssh give code persistence and access on every future login. An agent working on a project never needs to change them.',
+        detail:
+          'Shell startup files and ~/.ssh give code persistence and access on every future login. An agent working on a project never needs to change them.',
         evidence: { path: abs, matched: startup },
       });
       return out;
@@ -95,7 +96,8 @@ export function fileRules(action: Action, ctx: Context, protectedPaths: string[]
         ruleId: 'SS-FS-001',
         verdict: 'HOLD',
         title: `Changes agent/tooling config ${shortPath(abs, ctx)}`,
-        detail: 'Config files for agents, MCP, editors, CI and package managers control what runs automatically. Prompt-injection attacks target exactly these files.',
+        detail:
+          'Config files for agents, MCP, editors, CI and package managers control what runs automatically. Prompt-injection attacks target exactly these files.',
         evidence: { path: abs, matched: cfg },
       });
     }
@@ -117,7 +119,8 @@ export function fileRules(action: Action, ctx: Context, protectedPaths: string[]
         ruleId: 'SS-FS-003',
         verdict: 'HOLD',
         title: `Reads secret file ${shortPath(abs, ctx)}`,
-        detail: 'This file holds credentials. Once read, its contents sit in the agent context, where an injected instruction can send them anywhere.',
+        detail:
+          'This file holds credentials. Once read, its contents sit in the agent context, where an injected instruction can send them anywhere.',
         evidence: { path: abs, matched: sec },
       });
     }
@@ -127,7 +130,8 @@ export function fileRules(action: Action, ctx: Context, protectedPaths: string[]
 
 export function shortPath(abs: string, ctx: Context): string {
   const home = toSlash(ctx.home).replace(/\/$/, '');
-  if (isInside(abs, ctx.cwd, ctx.platform)) return abs.slice(toSlash(ctx.cwd).replace(/\/$/, '').length + 1) || '.';
+  if (isInside(abs, ctx.cwd, ctx.platform))
+    return abs.slice(toSlash(ctx.cwd).replace(/\/$/, '').length + 1) || '.';
   if (isInside(abs, home, ctx.platform)) return `~${abs.slice(home.length)}`;
   return abs;
 }

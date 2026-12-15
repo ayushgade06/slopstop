@@ -8,8 +8,22 @@ export async function check(input: CheckInput, cwd: string, offline = false): Pr
   for (const w of warnings) console.error(`warning: ${w}`);
   const store = new Store();
   try {
-    const d = await evaluate(input, { fetcher: nodeFetcher, cache: new SqliteCache(store), policy, ctx: makeContext(cwd), offline });
-    store.insertEvent({ agent: 'cli', sessionId: `cli-${process.ppid}`, cwd, tool: 'check', kind: input.kind, summary: summarize(input), decision: d });
+    const d = await evaluate(input, {
+      fetcher: nodeFetcher,
+      cache: new SqliteCache(store),
+      policy,
+      ctx: makeContext(cwd),
+      offline,
+    });
+    store.insertEvent({
+      agent: 'cli',
+      sessionId: `cli-${process.ppid}`,
+      cwd,
+      tool: 'check',
+      kind: input.kind,
+      summary: summarize(input),
+      decision: d,
+    });
     return d;
   } finally {
     store.close();

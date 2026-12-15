@@ -11,7 +11,10 @@ function normalizeSegments(p: string): string {
   const parts: string[] = [];
   for (const seg of m[3].split('/')) {
     if (!seg || seg === '.') continue;
-    if (seg === '..') { if (parts.length) parts.pop(); continue; }
+    if (seg === '..') {
+      if (parts.length) parts.pop();
+      continue;
+    }
     parts.push(seg);
   }
   return `${drive}${root || drive ? '/' : ''}${parts.join('/')}`;
@@ -77,7 +80,11 @@ export function globToRegex(glob: string, caseInsensitive: boolean): RegExp {
   return re;
 }
 
-export function matchesAny(absPath: string, globs: string[], ctx: Pick<Context, 'home' | 'platform' | 'cwd'>): string | undefined {
+export function matchesAny(
+  absPath: string,
+  globs: string[],
+  ctx: Pick<Context, 'home' | 'platform' | 'cwd'>,
+): string | undefined {
   const ci = ctx.platform === 'win32' || ctx.platform === 'darwin';
   const home = toSlash(ctx.home).replace(/\/$/, '');
   for (const g of globs) {

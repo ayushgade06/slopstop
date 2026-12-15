@@ -14,7 +14,10 @@ export interface FakePkg {
 }
 
 /** A fake registry: npm + PyPI + OSV + npm search, driven by a table. Missing names are 404. */
-export function fakeFetcher(table: Record<string, FakePkg>, opts: { fail?: RegExp; search?: string[]; calls?: string[] } = {}): Fetcher {
+export function fakeFetcher(
+  table: Record<string, FakePkg>,
+  opts: { fail?: RegExp; search?: string[]; calls?: string[] } = {},
+): Fetcher {
   return async (url, init) => {
     opts.calls?.push(url);
     const res = (status: number, body: unknown) => ({
@@ -27,7 +30,12 @@ export function fakeFetcher(table: Record<string, FakePkg>, opts: { fail?: RegEx
       const { package: p } = JSON.parse(init!.body!);
       const key = `${p.ecosystem === 'npm' ? 'npm' : 'pypi'}:${p.name}`;
       const scoped = (table[key] as any)?.malVersions as Record<string, string[]> | undefined;
-      return res(200, { vulns: [...(table[key]?.mal ?? []).map((id) => ({ id })), ...Object.entries(scoped ?? {}).map(([id, versions]) => ({ id, affected: [{ versions }] }))] });
+      return res(200, {
+        vulns: [
+          ...(table[key]?.mal ?? []).map((id) => ({ id })),
+          ...Object.entries(scoped ?? {}).map(([id, versions]) => ({ id, affected: [{ versions }] })),
+        ],
+      });
     }
     if (url.includes('/-/v1/search')) {
       return res(200, { objects: (opts.search ?? []).map((name) => ({ package: { name } })) });
@@ -39,7 +47,8 @@ export function fakeFetcher(table: Record<string, FakePkg>, opts: { fail?: RegEx
       if (!p) return res(404, { error: 'Not found' });
       const latest = p.latest ?? '1.0.0';
       const versions: Record<string, unknown> = {};
-      for (let i = 0; i < (p.versions ?? 3); i++) versions[i === 0 ? latest : `0.${i}.0`] = { scripts: i === 0 ? p.scripts ?? {} : {} };
+      for (let i = 0; i < (p.versions ?? 3); i++)
+        versions[i === 0 ? latest : `0.${i}.0`] = { scripts: i === 0 ? (p.scripts ?? {}) : {} };
       return res(200, { 'dist-tags': { latest }, time: { created: p.created ?? daysAgo(1000) }, versions });
     }
     m = url.match(/downloads\/point\/last-week\/(.+)$/);
@@ -52,7 +61,8 @@ export function fakeFetcher(table: Record<string, FakePkg>, opts: { fail?: RegEx
       const p = table[`pypi:${decodeURIComponent(m[1])}`];
       if (!p) return res(404, {});
       const releases: Record<string, unknown[]> = {};
-      for (let i = 0; i < (p.versions ?? 5); i++) releases[`1.${i}`] = [{ upload_time_iso_8601: p.created ?? daysAgo(1000) }];
+      for (let i = 0; i < (p.versions ?? 5); i++)
+        releases[`1.${i}`] = [{ upload_time_iso_8601: p.created ?? daysAgo(1000) }];
       return res(200, { info: { version: '1.0' }, releases });
     }
     m = url.match(/pypistats\.org\/api\/packages\/([^/]+)\/recent/);
@@ -64,11 +74,19 @@ export function fakeFetcher(table: Record<string, FakePkg>, opts: { fail?: RegEx
   };
 }
 
-export function deps(fetcher: Fetcher, policy: Partial<Policy> = {}, extra: Partial<EngineDeps> = {}): EngineDeps {
+export function deps(
+  fetcher: Fetcher,
+  policy: Partial<Policy> = {},
+  extra: Partial<EngineDeps> = {},
+): EngineDeps {
   return {
     fetcher,
     cache: new MemoryCache(() => NOW),
-    policy: { ...DEFAULT_POLICY, ...policy, thresholds: { ...DEFAULT_POLICY.thresholds, ...policy.thresholds } },
+    policy: {
+      ...DEFAULT_POLICY,
+      ...policy,
+      thresholds: { ...DEFAULT_POLICY.thresholds, ...policy.thresholds },
+    },
     ctx: { cwd: '/home/u/proj', home: '/home/u', platform: 'linux', now: () => NOW, readFile: () => null },
     ...extra,
   };

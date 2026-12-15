@@ -100,18 +100,26 @@ export class Store {
 
   migrate() {
     this.db.exec('CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
-    const row = this.db.prepare("SELECT value FROM meta WHERE key='schema_version'").get() as { value: string } | undefined;
+    const row = this.db.prepare("SELECT value FROM meta WHERE key='schema_version'").get() as
+      | { value: string }
+      | undefined;
     let v = row ? Number(row.value) : 0;
     while (v < MIGRATIONS.length) {
       this.db.exec('BEGIN IMMEDIATE');
       try {
         // Re-check inside the lock: parallel hooks may race to migrate.
-        const cur = this.db.prepare("SELECT value FROM meta WHERE key='schema_version'").get() as { value: string } | undefined;
+        const cur = this.db.prepare("SELECT value FROM meta WHERE key='schema_version'").get() as
+          | { value: string }
+          | undefined;
         v = cur ? Number(cur.value) : 0;
         if (v < MIGRATIONS.length) {
           MIGRATIONS[v](this.db);
           v++;
-          this.db.prepare("INSERT INTO meta(key,value) VALUES('schema_version',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(String(v));
+          this.db
+            .prepare(
+              "INSERT INTO meta(key,value) VALUES('schema_version',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+            )
+            .run(String(v));
         }
         this.db.exec('COMMIT');
       } catch (e) {
@@ -126,16 +134,21 @@ export class Store {
   }
 
   getMeta(key: string): string | undefined {
-    return (this.db.prepare('SELECT value FROM meta WHERE key=?').get(key) as { value: string } | undefined)?.value;
+    return (this.db.prepare('SELECT value FROM meta WHERE key=?').get(key) as { value: string } | undefined)
+      ?.value;
   }
   setMeta(key: string, value: string) {
-    this.db.prepare('INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(key, value);
+    this.db
+      .prepare('INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value')
+      .run(key, value);
   }
 
   /** Insert an event (redacted) and link it to a recent STOP it corrects. Returns the new id. */
   insertEvent(e: NewEvent, now = new Date()): number {
     const d = e.decision;
-    const packages = d.actions.flatMap((a) => (a.type === 'install' ? a.packages.filter((p) => p.name).map((p) => `${p.ecosystem}:${p.name}`) : []));
+    const packages = d.actions.flatMap((a) =>
+      a.type === 'install' ? a.packages.filter((p) => p.name).map((p) => `${p.ecosystem}:${p.name}`) : [],
+    );
     const isInstall = packages.length > 0;
     let followup: number | null = null;
     if (isInstall && d.verdict === 'PASS' && e.sessionId) {
@@ -179,15 +192,29 @@ export class Store {
     if (!rows.length) return rows;
     const ids = rows.map((r) => r.id);
     const f = this.db
-      .prepare(`SELECT id, ts, action_summary, verdict, followup_of FROM events WHERE followup_of IN (${ids.map(() => '?').join(',')})`)
-      .all(...ids) as { id: number; ts: string; action_summary: string; verdict: Verdict; followup_of: number }[];
+      .prepare(
+        `SELECT id, ts, action_summary, verdict, followup_of FROM events WHERE followup_of IN (${ids.map(() => '?').join(',')})`,
+      )
+      .all(...ids) as {
+      id: number;
+      ts: string;
+      action_summary: string;
+      verdict: Verdict;
+      followup_of: number;
+    }[];
     const by = new Map(f.map((x) => [x.followup_of, x]));
     return rows.map((r) => {
       const x = by.get(r.id);
       return {
         ...r,
         followed_by: x
-          ? { id: x.id, ts: x.ts, action_summary: x.action_summary, verdict: x.verdict, seconds: Math.round((Date.parse(x.ts) - Date.parse(r.ts)) / 100) / 10 }
+          ? {
+              id: x.id,
+              ts: x.ts,
+              action_summary: x.action_summary,
+              verdict: x.verdict,
+              seconds: Math.round((Date.parse(x.ts) - Date.parse(r.ts)) / 100) / 10,
+            }
           : null,
       };
     });
@@ -196,9 +223,18 @@ export class Store {
   listEvents(opts: { limit?: number; before?: number; after?: number; verdict?: Verdict } = {}): EventRow[] {
     const where: string[] = [];
     const args: (string | number)[] = [];
-    if (opts.before) { where.push('id < ?'); args.push(opts.before); }
-    if (opts.after) { where.push('id > ?'); args.push(opts.after); }
-    if (opts.verdict) { where.push('verdict = ?'); args.push(opts.verdict); }
+    if (opts.before) {
+      where.push('id < ?');
+      args.push(opts.before);
+    }
+    if (opts.after) {
+      where.push('id > ?');
+      args.push(opts.after);
+    }
+    if (opts.verdict) {
+      where.push('verdict = ?');
+      args.push(opts.verdict);
+    }
     const limit = Math.min(Math.max(opts.limit ?? 50, 1), 500);
     const sql = `SELECT * FROM events ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY id ${opts.after ? 'ASC' : 'DESC'} LIMIT ${limit}`;
     return this.withFollowups((this.db.prepare(sql).all(...args) as any[]).map(rowToEvent));
@@ -212,20 +248,35 @@ export class Store {
   stats(sinceHours = 24) {
     const since = new Date(Date.now() - sinceHours * 3600_000).toISOString();
     const counts = { PASS: 0, HOLD: 0, STOP: 0 };
-    for (const r of this.db.prepare('SELECT verdict, COUNT(*) n FROM events WHERE ts >= ? GROUP BY verdict').all(since) as { verdict: Verdict; n: number }[]) {
+    for (const r of this.db
+      .prepare('SELECT verdict, COUNT(*) n FROM events WHERE ts >= ? GROUP BY verdict')
+      .all(since) as { verdict: Verdict; n: number }[]) {
       counts[r.verdict] = r.n;
     }
-    const self = this.db.prepare('SELECT COUNT(*) n FROM events WHERE ts >= ? AND followup_of IS NOT NULL').get(since) as { n: number };
-    const ruleRows = this.db.prepare("SELECT rule_ids FROM events WHERE ts >= ? AND rule_ids != '[]'").all(since) as { rule_ids: string }[];
+    const self = this.db
+      .prepare('SELECT COUNT(*) n FROM events WHERE ts >= ? AND followup_of IS NOT NULL')
+      .get(since) as { n: number };
+    const ruleRows = this.db
+      .prepare("SELECT rule_ids FROM events WHERE ts >= ? AND rule_ids != '[]'")
+      .all(since) as { rule_ids: string }[];
     const ruleCounts = new Map<string, number>();
-    for (const r of ruleRows) for (const id of JSON.parse(r.rule_ids) as string[]) ruleCounts.set(id, (ruleCounts.get(id) ?? 0) + 1);
-    const lat = (this.db.prepare('SELECT latency_ms FROM events WHERE ts >= ? ORDER BY latency_ms').all(since) as { latency_ms: number }[]).map((r) => r.latency_ms);
-    const p = (q: number) => (lat.length ? lat[Math.min(lat.length - 1, Math.ceil(q * lat.length) - 1)] : null);
+    for (const r of ruleRows)
+      for (const id of JSON.parse(r.rule_ids) as string[]) ruleCounts.set(id, (ruleCounts.get(id) ?? 0) + 1);
+    const lat = (
+      this.db.prepare('SELECT latency_ms FROM events WHERE ts >= ? ORDER BY latency_ms').all(since) as {
+        latency_ms: number;
+      }[]
+    ).map((r) => r.latency_ms);
+    const p = (q: number) =>
+      lat.length ? lat[Math.min(lat.length - 1, Math.ceil(q * lat.length) - 1)] : null;
     const total = this.db.prepare('SELECT COUNT(*) n FROM events').get() as { n: number };
     return {
       counts,
       selfCorrections: self.n,
-      topRules: [...ruleCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id, n]) => ({ id, n })),
+      topRules: [...ruleCounts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8)
+        .map(([id, n]) => ({ id, n })),
       p50LatencyMs: p(0.5),
       p95LatencyMs: p(0.95),
       totalEvents: total.n,
@@ -239,9 +290,15 @@ export class Store {
 
   prune(days = RETENTION_DAYS) {
     const before = new Date(Date.now() - days * 86_400_000).toISOString();
-    this.db.prepare('UPDATE events SET followup_of = NULL WHERE followup_of IN (SELECT id FROM events WHERE ts < ?)').run(before);
+    this.db
+      .prepare(
+        'UPDATE events SET followup_of = NULL WHERE followup_of IN (SELECT id FROM events WHERE ts < ?)',
+      )
+      .run(before);
     const r = this.db.prepare('DELETE FROM events WHERE ts < ?').run(before);
-    this.db.prepare('DELETE FROM intel_cache WHERE fetched_at + ttl_s < ?').run(Math.floor(Date.now() / 1000));
+    this.db
+      .prepare('DELETE FROM intel_cache WHERE fetched_at + ttl_s < ?')
+      .run(Math.floor(Date.now() / 1000));
     return Number(r.changes);
   }
 
@@ -257,9 +314,9 @@ export class SqliteCache implements Cache {
     this.store = store;
   }
   get(key: string) {
-    const r = this.store.db.prepare('SELECT payload, fetched_at, ttl_s FROM intel_cache WHERE key = ?').get(key) as
-      | { payload: string; fetched_at: number; ttl_s: number }
-      | undefined;
+    const r = this.store.db
+      .prepare('SELECT payload, fetched_at, ttl_s FROM intel_cache WHERE key = ?')
+      .get(key) as { payload: string; fetched_at: number; ttl_s: number } | undefined;
     if (!r) return undefined;
     if (r.fetched_at + r.ttl_s < Date.now() / 1000) return undefined;
     return JSON.parse(r.payload);
@@ -267,7 +324,9 @@ export class SqliteCache implements Cache {
   set(key: string, payload: unknown, ttl: number) {
     try {
       this.store.db
-        .prepare('INSERT INTO intel_cache(key,payload,fetched_at,ttl_s) VALUES(?,?,?,?) ON CONFLICT(key) DO UPDATE SET payload=excluded.payload, fetched_at=excluded.fetched_at, ttl_s=excluded.ttl_s')
+        .prepare(
+          'INSERT INTO intel_cache(key,payload,fetched_at,ttl_s) VALUES(?,?,?,?) ON CONFLICT(key) DO UPDATE SET payload=excluded.payload, fetched_at=excluded.fetched_at, ttl_s=excluded.ttl_s',
+        )
         .run(key, JSON.stringify(payload), Math.floor(Date.now() / 1000), ttl);
     } catch {
       /* a busy cache write must never fail a decision */

@@ -1,0 +1,21 @@
+{
+  "name": "@slopstop/web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/inter": "*",
+    "@fontsource/jetbrains-mono": "*",
+    "@fontsource/space-grotesk": "*",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
+}

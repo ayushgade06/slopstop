@@ -12,11 +12,17 @@ export interface PkgRef {
 }
 
 export type Manager =
-  | 'npm' | 'npx' | 'pnpm' | 'yarn' | 'bun' | 'bunx'
-  | 'pip' | 'uv' | 'uvx' | 'poetry' | 'pipx';
+  'npm' | 'npx' | 'pnpm' | 'yarn' | 'bun' | 'bunx' | 'pip' | 'uv' | 'uvx' | 'poetry' | 'pipx';
 
 export type Action =
-  | { type: 'install'; ecosystem: Ecosystem; manager: Manager; packages: PkgRef[]; executes: boolean; raw: string }
+  | {
+      type: 'install';
+      ecosystem: Ecosystem;
+      manager: Manager;
+      packages: PkgRef[];
+      executes: boolean;
+      raw: string;
+    }
   | { type: 'exec_remote'; raw: string; detail: string }
   | { type: 'network'; bin: string; argv: string[]; raw: string }
   | { type: 'fs_delete'; paths: string[]; recursive: boolean; raw: string }
@@ -82,7 +88,10 @@ export interface FetchResponse {
   headers: { get(name: string): string | null };
   json(): Promise<any>;
 }
-export type Fetcher = (url: string, init?: { method?: string; body?: string; headers?: Record<string, string>; signal?: AbortSignal }) => Promise<FetchResponse>;
+export type Fetcher = (
+  url: string,
+  init?: { method?: string; body?: string; headers?: Record<string, string>; signal?: AbortSignal },
+) => Promise<FetchResponse>;
 
 export interface Cache {
   get(key: string): unknown | undefined;

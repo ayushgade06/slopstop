@@ -1,5 +1,5 @@
-import { matchesAny, resolvePath } from '../paths.ts';
 import { parseCommand } from '../parse/shell.ts';
+import { matchesAny, resolvePath } from '../paths.ts';
 import type { Action, Context, Finding, PkgRef } from '../types.ts';
 
 export const MCP_CONFIG_GLOBS = [
@@ -33,7 +33,9 @@ function servers(doc: any): Record<string, McpServer> {
   if (!doc || typeof doc !== 'object') return {};
   const out: Record<string, McpServer> = {};
   const add = (obj: any, prefix = '') => {
-    if (obj && typeof obj === 'object') for (const [k, v] of Object.entries(obj)) if (v && typeof v === 'object') out[prefix + k] = v as McpServer;
+    if (obj && typeof obj === 'object')
+      for (const [k, v] of Object.entries(obj))
+        if (v && typeof v === 'object') out[prefix + k] = v as McpServer;
   };
   add(doc.mcpServers);
   add(doc.servers);
@@ -61,8 +63,14 @@ export function mcpRules(action: Action, ctx: Context): McpAnalysis {
   const after = servers(next);
   for (const [name, srv] of Object.entries(after)) {
     const old = before[name];
-    const cmd = srv.url ? srv.url : [srv.command, ...(Array.isArray(srv.args) ? srv.args : [])].filter(Boolean).join(' ');
-    const oldCmd = old ? (old.url ? old.url : [old.command, ...(old.args ?? [])].filter(Boolean).join(' ')) : undefined;
+    const cmd = srv.url
+      ? srv.url
+      : [srv.command, ...(Array.isArray(srv.args) ? srv.args : [])].filter(Boolean).join(' ');
+    const oldCmd = old
+      ? old.url
+        ? old.url
+        : [old.command, ...(old.args ?? [])].filter(Boolean).join(' ')
+      : undefined;
     if (old && oldCmd === cmd) continue;
     result.findings.push({
       ruleId: 'SS-MCP-001',

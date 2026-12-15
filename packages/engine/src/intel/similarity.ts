@@ -51,14 +51,30 @@ export function deHomoglyph(name: string): string {
 
 const AFFIXES = {
   prefix: ['node-', 'js-', 'py-', 'python-', 'pip-', 'npm-', 'the-', 'real-', 'official-'],
-  suffix: ['-js', '.js', 'js', '-node', '-py', '-python', '-dev', '-lib', '-official', '-pkg', '2', '-new', '-latest'],
+  suffix: [
+    '-js',
+    '.js',
+    'js',
+    '-node',
+    '-py',
+    '-python',
+    '-dev',
+    '-lib',
+    '-official',
+    '-pkg',
+    '2',
+    '-new',
+    '-latest',
+  ],
 };
 
 export function stripAffixes(name: string): string[] {
   const base = stripScope(name).toLowerCase();
   const out = new Set<string>();
-  for (const p of AFFIXES.prefix) if (base.startsWith(p) && base.length > p.length + 1) out.add(base.slice(p.length));
-  for (const s of AFFIXES.suffix) if (base.endsWith(s) && base.length > s.length + 1) out.add(base.slice(0, -s.length));
+  for (const p of AFFIXES.prefix)
+    if (base.startsWith(p) && base.length > p.length + 1) out.add(base.slice(p.length));
+  for (const s of AFFIXES.suffix)
+    if (base.endsWith(s) && base.length > s.length + 1) out.add(base.slice(0, -s.length));
   return [...out];
 }
 
@@ -142,7 +158,12 @@ export function similarPopular(name: string, idx: PopularIndex, maxDistance = 3,
     const ptoks = pb.split(/[-_.]/);
     const shared = tokens.filter((t) => ptoks.includes(t) || pb === t).length;
     if (shared && tokens.length) {
-      out.push({ name: p, distance: 10 - shared, weeklyDownloads: idx.downloads.get(p) ?? 0, reason: 'affix' });
+      out.push({
+        name: p,
+        distance: 10 - shared,
+        weeklyDownloads: idx.downloads.get(p) ?? 0,
+        reason: 'affix',
+      });
     }
   }
   return out.sort((a, b) => a.distance - b.distance || b.weeklyDownloads - a.weeklyDownloads).slice(0, limit);

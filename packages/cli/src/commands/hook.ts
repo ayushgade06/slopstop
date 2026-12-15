@@ -1,7 +1,14 @@
 import { DEFAULT_POLICY, type Decision, type Policy } from '@slopstop/engine';
 import { ClaudeHookInput, toCheckInput, toHookOutput } from '../adapters/claude.ts';
 import { loadConfig } from '../config.ts';
-import { evaluateWithDeadline, failDecision, logError, makeContext, nodeFetcher, summarize } from '../runtime.ts';
+import {
+  evaluateWithDeadline,
+  failDecision,
+  logError,
+  makeContext,
+  nodeFetcher,
+  summarize,
+} from '../runtime.ts';
 import { SqliteCache, Store } from '../store.ts';
 
 async function readStdin(): Promise<string> {
@@ -15,7 +22,10 @@ export async function hookClaude(): Promise<number> {
   let policy: Policy = DEFAULT_POLICY;
   let store: Store | undefined;
   let decision: Decision;
-  let meta: { session?: string; cwd?: string; tool?: string; kind: string; summary: string } = { kind: 'unknown', summary: '(unreadable hook input)' };
+  let meta: { session?: string; cwd?: string; tool?: string; kind: string; summary: string } = {
+    kind: 'unknown',
+    summary: '(unreadable hook input)',
+  };
   try {
     const raw = await readStdin();
     let parsed: ClaudeHookInput;
@@ -38,10 +48,30 @@ export async function hookClaude(): Promise<number> {
       logError('hook:store', e);
     }
     if (!input) {
-      meta = { session: parsed.session_id, cwd, tool: parsed.tool_name, kind: 'unhandled_tool', summary: `${parsed.tool_name} (not inspected)` };
-      decision = { verdict: 'PASS', findings: [], agentMessage: '', humanMessage: 'Passed: tool not inspected.', latencyMs: 0, engineVersion: '', actions: [] };
+      meta = {
+        session: parsed.session_id,
+        cwd,
+        tool: parsed.tool_name,
+        kind: 'unhandled_tool',
+        summary: `${parsed.tool_name} (not inspected)`,
+      };
+      decision = {
+        verdict: 'PASS',
+        findings: [],
+        agentMessage: '',
+        humanMessage: 'Passed: tool not inspected.',
+        latencyMs: 0,
+        engineVersion: '',
+        actions: [],
+      };
     } else {
-      meta = { session: parsed.session_id, cwd, tool: parsed.tool_name, kind: input.kind, summary: summarize(input) };
+      meta = {
+        session: parsed.session_id,
+        cwd,
+        tool: parsed.tool_name,
+        kind: input.kind,
+        summary: summarize(input),
+      };
       decision = await evaluateWithDeadline(input, {
         fetcher: nodeFetcher,
         cache: store ? new SqliteCache(store) : { get: () => undefined, set: () => {} },
@@ -53,7 +83,15 @@ export async function hookClaude(): Promise<number> {
     logError('hook', e);
     decision = failDecision(policy, 'internal error');
   }
-  const event = { agent: 'claude-code', sessionId: meta.session, cwd: meta.cwd, tool: meta.tool, kind: meta.kind, summary: meta.summary, decision };
+  const event = {
+    agent: 'claude-code',
+    sessionId: meta.session,
+    cwd: meta.cwd,
+    tool: meta.tool,
+    kind: meta.kind,
+    summary: meta.summary,
+    decision,
+  };
   try {
     try {
       store ??= new Store();

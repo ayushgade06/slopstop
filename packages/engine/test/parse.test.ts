@@ -18,7 +18,9 @@ const ctx = {
 function installs(cmd: string) {
   return parseCommand(cmd, ctx)
     .filter((a): a is Extract<Action, { type: 'install' }> => a.type === 'install')
-    .flatMap((a) => a.packages.map((p) => `${p.ecosystem}:${p.source === 'registry' ? p.name : `${p.source}`}`));
+    .flatMap((a) =>
+      a.packages.map((p) => `${p.ecosystem}:${p.source === 'registry' ? p.name : `${p.source}`}`),
+    );
 }
 function types(cmd: string) {
   return parseCommand(cmd, ctx).map((a) => a.type);
@@ -208,19 +210,57 @@ describe('spec parsing', () => {
 
 describe('robustness', () => {
   it('never throws on random token soup', () => {
-    const atoms = ['npm', 'i', '|', '&&', '"', "'", '$(', ')', '`', '\\', '>', '<(', 'curl', 'sh', '-rf', '~', '@', ';', '\n', 'pip', 'install', '-r', '=', '*', '{', '}', '#', 'iex', 'irm', '%', '$HOME'];
+    const atoms = [
+      'npm',
+      'i',
+      '|',
+      '&&',
+      '"',
+      "'",
+      '$(',
+      ')',
+      '`',
+      '\\',
+      '>',
+      '<(',
+      'curl',
+      'sh',
+      '-rf',
+      '~',
+      '@',
+      ';',
+      '\n',
+      'pip',
+      'install',
+      '-r',
+      '=',
+      '*',
+      '{',
+      '}',
+      '#',
+      'iex',
+      'irm',
+      '%',
+      '$HOME',
+    ];
     let seed = 42;
-    const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    const rnd = () => {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return seed / 0x7fffffff;
+    };
     for (let i = 0; i < 10_000; i++) {
       const n = 1 + Math.floor(rnd() * 12);
-      const cmd = Array.from({ length: n }, () => atoms[Math.floor(rnd() * atoms.length)]).join(rnd() > 0.5 ? ' ' : '');
+      const cmd = Array.from({ length: n }, () => atoms[Math.floor(rnd() * atoms.length)]).join(
+        rnd() > 0.5 ? ' ' : '',
+      );
       expect(() => parseCommand(cmd, ctx)).not.toThrow();
     }
   });
   it('parses a typical command in under 2 ms', () => {
     parseCommand('npm i lodash', ctx);
     const t = performance.now();
-    for (let i = 0; i < 200; i++) parseCommand('FOO=1 npm i -D lodash@4 @types/node && pip install -U requests', ctx);
+    for (let i = 0; i < 200; i++)
+      parseCommand('FOO=1 npm i -D lodash@4 @types/node && pip install -U requests', ctx);
     expect((performance.now() - t) / 200).toBeLessThan(2);
   });
 });

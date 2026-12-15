@@ -1,13 +1,13 @@
 import type { Ecosystem, PackageFacts } from '../types.ts';
 import {
   type IntelDeps,
-  type RegistryMeta,
-  SourceUnavailable,
   npmDownloads,
   npmMeta,
   osvMalicious,
   pypiDownloads,
   pypiMeta,
+  type RegistryMeta,
+  SourceUnavailable,
 } from './clients.ts';
 import { inHallucinationList, popularIndex } from './popular.ts';
 import { nearestPopular } from './similarity.ts';
@@ -37,13 +37,21 @@ async function attempt<T>(
     return v;
   } catch (e) {
     facts.sources[source] = 'unavailable';
-    errors.push({ source, message: e instanceof SourceUnavailable ? e.message : String((e as Error)?.message ?? e) });
+    errors.push({
+      source,
+      message: e instanceof SourceUnavailable ? e.message : String((e as Error)?.message ?? e),
+    });
     return undefined;
   }
 }
 
 /** Gather everything we know about one package. Never throws: failed sources are reported in `errors`. */
-export async function gatherFacts(eco: Ecosystem, name: string, deps: IntelDeps, opts: FactsOptions = {}): Promise<FactsResult> {
+export async function gatherFacts(
+  eco: Ecosystem,
+  name: string,
+  deps: IntelDeps,
+  opts: FactsOptions = {},
+): Promise<FactsResult> {
   const idx = popularIndex(eco, opts.popularTopN ?? 5000);
   const popularDl = idx.downloads.get(name);
   const facts: PackageFacts = {
@@ -65,11 +73,15 @@ export async function gatherFacts(eco: Ecosystem, name: string, deps: IntelDeps,
     facts.weeklyDownloads = popularDl;
     facts.sources.registry = 'snapshot';
   } else {
-    const metaP = attempt('registry', facts, errors, () => (eco === 'npm' ? npmMeta(deps, name) : pypiMeta(deps, name)));
+    const metaP = attempt('registry', facts, errors, () =>
+      eco === 'npm' ? npmMeta(deps, name) : pypiMeta(deps, name),
+    );
     meta = await metaP;
     // Only ask the (strictly rate-limited) downloads API about packages that exist.
     const dl =
-      eco === 'npm' && meta?.exists !== false && !opts.skipDownloads ? await attempt('downloads', facts, errors, () => npmDownloads(deps, name)) : undefined;
+      eco === 'npm' && meta?.exists !== false && !opts.skipDownloads
+        ? await attempt('downloads', facts, errors, () => npmDownloads(deps, name))
+        : undefined;
     if (meta) {
       facts.exists = meta.exists;
       facts.createdAt = meta.createdAt;
@@ -84,7 +96,8 @@ export async function gatherFacts(eco: Ecosystem, name: string, deps: IntelDeps,
         facts.nearestPopular = near;
         if (eco === 'pypi' && meta?.exists) {
           // pypistats is rate-limited; only ask when the typosquat ratio check needs it.
-          facts.weeklyDownloads = (await attempt('downloads', facts, errors, () => pypiDownloads(deps, name))) ?? null;
+          facts.weeklyDownloads =
+            (await attempt('downloads', facts, errors, () => pypiDownloads(deps, name))) ?? null;
         }
       }
     }

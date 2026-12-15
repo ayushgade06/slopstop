@@ -5,11 +5,11 @@ import {
   type CheckInput,
   type Context,
   type Decision,
+  ENGINE_VERSION,
   type EngineDeps,
+  evaluate,
   type Fetcher,
   type Policy,
-  ENGINE_VERSION,
-  evaluate,
   redact,
 } from '@slopstop/engine';
 import { ensureHome } from './config.ts';
@@ -20,7 +20,10 @@ export const nodeFetcher: Fetcher = (url, init) =>
   fetch(url, {
     method: init?.method,
     body: init?.body,
-    headers: { 'user-agent': `slopstop/${ENGINE_VERSION} (+https://github.com/ayushgade06/slopstop)`, ...init?.headers },
+    headers: {
+      'user-agent': `slopstop/${ENGINE_VERSION} (+https://github.com/ayushgade06/slopstop)`,
+      ...init?.headers,
+    },
     signal: init?.signal,
   });
 
@@ -44,12 +47,23 @@ export function failDecision(policy: Policy, reason: string, input?: CheckInput)
   const title = `Slopstop could not finish checking this action (${reason})`;
   return {
     verdict,
-    findings: [{ ruleId: 'SS-SYS-001', verdict, title, detail: `failPolicy=${policy.failPolicy} applies.`, evidence: { reason, failPolicy: policy.failPolicy } }],
+    findings: [
+      {
+        ruleId: 'SS-SYS-001',
+        verdict,
+        title,
+        detail: `failPolicy=${policy.failPolicy} applies.`,
+        evidence: { reason, failPolicy: policy.failPolicy },
+      },
+    ],
     agentMessage:
       verdict === 'PASS'
         ? ''
         : `SLOPSTOP ${verdict} [SS-SYS-001]: ${title}. Slopstop does not let unverified actions through silently. ${verdict === 'STOP' ? 'Do not retry this action.' : 'Ask the user to confirm before continuing.'}`,
-    humanMessage: verdict === 'PASS' ? 'Passed (unverified, failPolicy=pass).' : `${verdict === 'STOP' ? 'Stopped' : 'Held'}: ${title}.`,
+    humanMessage:
+      verdict === 'PASS'
+        ? 'Passed (unverified, failPolicy=pass).'
+        : `${verdict === 'STOP' ? 'Stopped' : 'Held'}: ${title}.`,
     latencyMs: HOOK_TIMEOUT_MS,
     engineVersion: ENGINE_VERSION,
     actions: input?.kind === 'shell' ? [{ type: 'unknown', raw: input.command }] : [],
@@ -57,7 +71,11 @@ export function failDecision(policy: Policy, reason: string, input?: CheckInput)
 }
 
 /** evaluate() with a hard deadline. */
-export async function evaluateWithDeadline(input: CheckInput, deps: EngineDeps, ms = HOOK_TIMEOUT_MS): Promise<Decision> {
+export async function evaluateWithDeadline(
+  input: CheckInput,
+  deps: EngineDeps,
+  ms = HOOK_TIMEOUT_MS,
+): Promise<Decision> {
   let timer: NodeJS.Timeout | undefined;
   const deadline = new Promise<Decision>((resolve) => {
     timer = setTimeout(() => resolve(failDecision(deps.policy, `timed out after ${ms} ms`, input)), ms);

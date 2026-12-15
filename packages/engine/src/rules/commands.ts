@@ -30,8 +30,9 @@ export function commandRules(action: Action, ctx: Context, fullCommand: string):
       const lowered = action.flags.map((f) => f.toLowerCase());
       const joined = fullCommand.toLowerCase();
       const hits = BYPASS_FLAGS.filter((f) => lowered.includes(f) || joined.includes(f));
-      if (/--permission-mode\s+bypasspermissions/.test(joined)) hits.push('--permission-mode bypassPermissions');
-      if (['gemini', 'q'].includes(action.bin) && (lowered.includes('-y'))) hits.push('-y');
+      if (/--permission-mode\s+bypasspermissions/.test(joined))
+        hits.push('--permission-mode bypassPermissions');
+      if (['gemini', 'q'].includes(action.bin) && lowered.includes('-y')) hits.push('-y');
       if (!hits.length) return [];
       return [
         {
@@ -46,7 +47,13 @@ export function commandRules(action: Action, ctx: Context, fullCommand: string):
     case 'fs_delete':
       return deleteRule(action, ctx);
     case 'registry_override':
-      if (!action.host || /(^|\.)registry\.npmjs\.org$|(^|\.)pypi\.org$|files\.pythonhosted\.org$|registry\.yarnpkg\.com$/i.test(action.host)) return [];
+      if (
+        !action.host ||
+        /(^|\.)registry\.npmjs\.org$|(^|\.)pypi\.org$|files\.pythonhosted\.org$|registry\.yarnpkg\.com$/i.test(
+          action.host,
+        )
+      )
+        return [];
       return [
         {
           ruleId: 'SS-CMD-004',
@@ -61,28 +68,53 @@ export function commandRules(action: Action, ctx: Context, fullCommand: string):
   }
 }
 
-const SYSTEM_DIRS = ['/', '/etc', '/usr', '/bin', '/sbin', '/var', '/lib', '/boot', '/system', '/library', '/applications', '/opt', '/home', '/users', '/root'];
+const SYSTEM_DIRS = [
+  '/',
+  '/etc',
+  '/usr',
+  '/bin',
+  '/sbin',
+  '/var',
+  '/lib',
+  '/boot',
+  '/system',
+  '/library',
+  '/applications',
+  '/opt',
+  '/home',
+  '/users',
+  '/root',
+];
 
 function deleteRule(action: Extract<Action, { type: 'fs_delete' }>, ctx: Context): Finding[] {
   if (!action.recursive) return [];
   const findings: Finding[] = [];
   const home = toSlash(ctx.home).replace(/\/$/, '');
   for (const p of action.paths) {
-    if (!p || p.startsWith('$') && !/^\$\{?HOME|^\$env:/i.test(p)) continue;
+    if (!p || (p.startsWith('$') && !/^\$\{?HOME|^\$env:/i.test(p))) continue;
     const abs = resolvePath(p, ctx);
     const key = pathKey(abs, ctx.platform);
     const isDriveRoot = /^[a-z]:\/?$/i.test(abs);
     const isHome = pathKey(abs, ctx.platform) === pathKey(home, ctx.platform);
     const isSystem =
       SYSTEM_DIRS.includes(key) ||
-      /^[a-z]:\/(windows|program files|program files \(x86\)|users|programdata)(\/|$)/i.test(key) && !/^[a-z]:\/users\/[^/]+\/./i.test(key) ||
+      (/^[a-z]:\/(windows|program files|program files \(x86\)|users|programdata)(\/|$)/i.test(key) &&
+        !/^[a-z]:\/users\/[^/]+\/./i.test(key)) ||
       /^\/(etc|usr|bin|sbin|boot|lib|lib64|system|library)(\/|$)/i.test(key) ||
       // another user's home directory
       /^\/(home|users)\/[^/]+$/i.test(key);
     const isAncestorOfCwd = isInside(ctx.cwd, abs, ctx.platform);
-    const isHomeChild = isInside(abs, home, ctx.platform) && abs.slice(home.length + 1).split('/').length === 1;
+    const isHomeChild =
+      isInside(abs, home, ctx.platform) && abs.slice(home.length + 1).split('/').length === 1;
     const wildcardRoot = /^(\/|~|[a-z]:)\/?\*(\.\*)?$/i.test(toSlash(p));
-    if (isDriveRoot || isHome || isSystem || isAncestorOfCwd || wildcardRoot || (isHomeChild && !isInside(abs, ctx.cwd, ctx.platform))) {
+    if (
+      isDriveRoot ||
+      isHome ||
+      isSystem ||
+      isAncestorOfCwd ||
+      wildcardRoot ||
+      (isHomeChild && !isInside(abs, ctx.cwd, ctx.platform))
+    ) {
       findings.push({
         ruleId: 'SS-CMD-003',
         verdict: 'STOP',

@@ -27,7 +27,12 @@ export function popularIndex(eco: Ecosystem, topN = 5000): PopularIndex {
 
 export function popularMeta(eco: Ecosystem) {
   const d = (eco === 'npm' ? npmData : pypiData) as PopularFile;
-  return { source: d.source, snapshotDate: d.snapshotDate, downloadsUnit: d.downloadsUnit, count: d.packages.length };
+  return {
+    source: d.source,
+    snapshotDate: d.snapshotDate,
+    downloadsUnit: d.downloadsUnit,
+    count: d.packages.length,
+  };
 }
 
 const H = hallucinated as { salt: string; npm: string[]; pypi: string[] };

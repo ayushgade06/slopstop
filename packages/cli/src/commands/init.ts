@@ -11,7 +11,7 @@ export function hookCommand(): string {
   const entry = resolve(process.env.SLOPSTOP_ENTRY || process.argv[1]);
   const q = (s: string) => (/[\s"]/.test(s) ? `"${s.replace(/"/g, '\\"')}"` : s);
   // Forward slashes: Claude Code may run hook commands through Git Bash on Windows, where backslashes are escapes.
-  const fwd = (s: string) => s.replace(/\\/g, "/");
+  const fwd = (s: string) => s.replace(/\\/g, '/');
   return `${q(fwd(process.execPath))} ${q(fwd(entry))} hook claude`;
 }
 
@@ -23,7 +23,10 @@ export interface InitResult {
 }
 
 /** Merge the Slopstop PreToolUse hook into a Claude Code settings file without touching other hooks. Idempotent. */
-export function installClaudeHook(settingsFile: string, command = hookCommand()): Omit<InitResult, 'configFile'> {
+export function installClaudeHook(
+  settingsFile: string,
+  command = hookCommand(),
+): Omit<InitResult, 'configFile'> {
   let doc: any = {};
   if (existsSync(settingsFile)) {
     const text = readFileSync(settingsFile, 'utf8');
@@ -41,7 +44,10 @@ export function installClaudeHook(settingsFile: string, command = hookCommand())
   for (const g of groups) {
     if (!Array.isArray(g.hooks)) continue;
     const before = g.hooks.length;
-    g.hooks = g.hooks.filter((h: any) => !(typeof h.command === 'string' && h.command.includes(MARKER) && h.command.includes('hook claude')));
+    g.hooks = g.hooks.filter(
+      (h: any) =>
+        !(typeof h.command === 'string' && h.command.includes(MARKER) && h.command.includes('hook claude')),
+    );
     if (g.hooks.length !== before) found = true;
   }
   const cleaned = groups.filter((g) => !Array.isArray(g.hooks) || g.hooks.length > 0);
@@ -63,12 +69,15 @@ export function installClaudeHook(settingsFile: string, command = hookCommand())
 }
 
 export function init(opts: { cwd: string; user?: boolean; noConfig?: boolean }): InitResult {
-  const settingsFile = opts.user ? join(homedir(), '.claude', 'settings.json') : join(resolve(opts.cwd), '.claude', 'settings.json');
+  const settingsFile = opts.user
+    ? join(homedir(), '.claude', 'settings.json')
+    : join(resolve(opts.cwd), '.claude', 'settings.json');
   const r = installClaudeHook(settingsFile);
   let configFile: string | null = null;
   if (!opts.noConfig && !opts.user) {
     configFile = join(resolve(opts.cwd), CONFIG_FILE);
-    if (!existsSync(configFile)) writeFileSync(configFile, `${JSON.stringify(defaultConfigFile(), null, 2)}\n`);
+    if (!existsSync(configFile))
+      writeFileSync(configFile, `${JSON.stringify(defaultConfigFile(), null, 2)}\n`);
   }
   return { ...r, configFile };
 }

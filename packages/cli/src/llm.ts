@@ -27,8 +27,23 @@ function textOf(content: { type: string; text?: string }[]): string {
 }
 
 /** Plain-English explanation of a decision. Cached by decision hash. Never used by the hook. */
-export async function explainDecision(decision: Pick<Decision, 'verdict' | 'findings' | 'agentMessage'>, summary: string, cache: Cache): Promise<string> {
-  const payload = redactDeep({ action: summary, verdict: decision.verdict, findings: decision.findings.map(({ ruleId, verdict, title, detail, evidence, suppressed }) => ({ ruleId, verdict, title, detail, evidence, suppressed })) });
+export async function explainDecision(
+  decision: Pick<Decision, 'verdict' | 'findings' | 'agentMessage'>,
+  summary: string,
+  cache: Cache,
+): Promise<string> {
+  const payload = redactDeep({
+    action: summary,
+    verdict: decision.verdict,
+    findings: decision.findings.map(({ ruleId, verdict, title, detail, evidence, suppressed }) => ({
+      ruleId,
+      verdict,
+      title,
+      detail,
+      evidence,
+      suppressed,
+    })),
+  });
   const key = `llm:${createHash('sha256').update(JSON.stringify(payload)).digest('hex')}`;
   const hit = cache.get(key);
   if (typeof hit === 'string') return hit;
@@ -38,7 +53,9 @@ export async function explainDecision(decision: Pick<Decision, 'verdict' | 'find
     max_tokens: 400,
     output_config: { effort: 'low' },
     system: SYSTEM,
-    messages: [{ role: 'user', content: `Decision JSON:\n${JSON.stringify(payload, null, 2)}\n\nExplain it.` }],
+    messages: [
+      { role: 'user', content: `Decision JSON:\n${JSON.stringify(payload, null, 2)}\n\nExplain it.` },
+    ],
   } as any);
   if ((res as any).stop_reason === 'refusal') throw new Error('The model declined to explain this decision.');
   const text = textOf(res.content as any);
@@ -51,18 +68,33 @@ export async function explainDecision(decision: Pick<Decision, 'verdict' | 'find
  * Ask the model for candidate package names when the deterministic search found none.
  * Callers MUST verify every name (verifiedAlternatives) before showing it.
  */
-export async function suggestPackageNames(eco: Ecosystem, wanted: string, context: string): Promise<string[]> {
+export async function suggestPackageNames(
+  eco: Ecosystem,
+  wanted: string,
+  context: string,
+): Promise<string[]> {
   const c = await client();
   const res = await c.messages.create({
     model: LLM_MODEL,
     max_tokens: 200,
     output_config: { effort: 'low' },
-    system: 'Reply with up to 5 real, widely used package names, one per line, nothing else. If unsure, reply with nothing.',
-    messages: [{ role: 'user', content: `Ecosystem: ${eco === 'npm' ? 'npm' : 'PyPI'}. Someone tried to install "${wanted}", which does not exist. Context: ${context.slice(0, 300)}. Which real packages do what they most likely wanted?` }],
+    system:
+      'Reply with up to 5 real, widely used package names, one per line, nothing else. If unsure, reply with nothing.',
+    messages: [
+      {
+        role: 'user',
+        content: `Ecosystem: ${eco === 'npm' ? 'npm' : 'PyPI'}. Someone tried to install "${wanted}", which does not exist. Context: ${context.slice(0, 300)}. Which real packages do what they most likely wanted?`,
+      },
+    ],
   } as any);
   return textOf(res.content as any)
     .split('\n')
-    .map((l) => l.trim().replace(/^[-*\d.\s`]+|`$/g, '').toLowerCase())
+    .map((l) =>
+      l
+        .trim()
+        .replace(/^[-*\d.\s`]+|`$/g, '')
+        .toLowerCase(),
+    )
     .filter((l) => /^(@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/.test(l))
     .slice(0, 5);
 }

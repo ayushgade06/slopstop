@@ -1,17 +1,17 @@
-export * from './types.ts';
 export * from './decide.ts';
-export * from './parse/shell.ts';
-export * from './parse/installers.ts';
 export * from './intel/clients.ts';
 export * from './intel/facts.ts';
 export * from './intel/popular.ts';
 export * from './intel/similarity.ts';
+export * from './parse/installers.ts';
+export * from './parse/shell.ts';
+export * from './paths.ts';
 export * from './rules/catalog.ts';
+export { CONFIG_GLOBS, SECRET_READ_GLOBS, STARTUP_GLOBS } from './rules/files.ts';
+export { MCP_CONFIG_GLOBS } from './rules/mcp.ts';
 export { ageDays, fmtNum } from './rules/packages.ts';
 export * from './secrets.ts';
-export * from './paths.ts';
-export { CONFIG_GLOBS, STARTUP_GLOBS, SECRET_READ_GLOBS } from './rules/files.ts';
-export { MCP_CONFIG_GLOBS } from './rules/mcp.ts';
+export * from './types.ts';
 
 import type { Cache } from './types.ts';
 

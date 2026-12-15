@@ -22,19 +22,36 @@ function applyEdit(content: string, oldS: string, newS: string, all: boolean): s
 export function toCheckInput(h: ClaudeHookInput): CheckInput | null {
   const ti = h.tool_input as Record<string, any>;
   const tool = h.tool_name;
-  if (tool === 'Bash' || tool === 'PowerShell') return typeof ti.command === 'string' ? { kind: 'shell', command: ti.command } : null;
+  if (tool === 'Bash' || tool === 'PowerShell')
+    return typeof ti.command === 'string' ? { kind: 'shell', command: ti.command } : null;
   if (tool === 'Write' && typeof ti.file_path === 'string') {
-    return { kind: 'write', path: ti.file_path, content: String(ti.content ?? ''), previous: readFileSafe(ti.file_path) };
+    return {
+      kind: 'write',
+      path: ti.file_path,
+      content: String(ti.content ?? ''),
+      previous: readFileSafe(ti.file_path),
+    };
   }
   if (tool === 'Edit' && typeof ti.file_path === 'string') {
     const prev = readFileSafe(ti.file_path);
-    const next = applyEdit(prev ?? '', String(ti.old_string ?? ''), String(ti.new_string ?? ''), Boolean(ti.replace_all));
+    const next = applyEdit(
+      prev ?? '',
+      String(ti.old_string ?? ''),
+      String(ti.new_string ?? ''),
+      Boolean(ti.replace_all),
+    );
     return { kind: 'write', path: ti.file_path, content: next, previous: prev };
   }
   if (tool === 'MultiEdit' && typeof ti.file_path === 'string') {
     const prev = readFileSafe(ti.file_path);
     let next = prev ?? '';
-    for (const e of Array.isArray(ti.edits) ? ti.edits : []) next = applyEdit(next, String(e?.old_string ?? ''), String(e?.new_string ?? ''), Boolean(e?.replace_all));
+    for (const e of Array.isArray(ti.edits) ? ti.edits : [])
+      next = applyEdit(
+        next,
+        String(e?.old_string ?? ''),
+        String(e?.new_string ?? ''),
+        Boolean(e?.replace_all),
+      );
     return { kind: 'write', path: ti.file_path, content: next, previous: prev };
   }
   if (tool === 'Read' && typeof ti.file_path === 'string') return { kind: 'read', path: ti.file_path };
@@ -43,7 +60,8 @@ export function toCheckInput(h: ClaudeHookInput): CheckInput | null {
     if (typeof ti.command === 'string') return { kind: 'shell', command: ti.command };
     const p = ti.path ?? ti.file_path ?? ti.filePath;
     if (typeof p === 'string') {
-      if (typeof ti.content === 'string') return { kind: 'write', path: p, content: ti.content, previous: readFileSafe(p) };
+      if (typeof ti.content === 'string')
+        return { kind: 'write', path: p, content: ti.content, previous: readFileSafe(p) };
       return { kind: 'read', path: p };
     }
   }

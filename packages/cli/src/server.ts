@@ -5,19 +5,19 @@ import {
   type Cache,
   type CheckInput,
   ENGINE_VERSION,
-  MemoryCache,
-  RULES,
-  RULE_IDS,
   evaluate,
   gatherFacts,
+  MemoryCache,
+  RULE_IDS,
+  RULES,
   redact,
   verifiedAlternatives,
 } from '@slopstop/engine';
-import { Hono, type Context as HCtx } from 'hono';
+import { type Context as HCtx, Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
 import { z } from 'zod';
-import { editTarget, loadConfig, updateConfigFile } from './config.ts';
 import { doctorReport } from './commands/doctor.ts';
+import { editTarget, loadConfig, updateConfigFile } from './config.ts';
 import { explainDecision, llmAvailable, suggestPackageNames } from './llm.ts';
 import { makeContext, nodeFetcher, summarize } from './runtime.ts';
 import { SqliteCache, type Store } from './store.ts';
@@ -38,7 +38,15 @@ export interface ServerOptions {
   now?: () => number;
 }
 
-type ErrCode = 'INVALID_BODY' | 'TOO_LARGE' | 'RATE_LIMITED' | 'UNAUTHORIZED' | 'NOT_FOUND' | 'INTERNAL' | 'FORBIDDEN' | 'UNAVAILABLE';
+type ErrCode =
+  | 'INVALID_BODY'
+  | 'TOO_LARGE'
+  | 'RATE_LIMITED'
+  | 'UNAUTHORIZED'
+  | 'NOT_FOUND'
+  | 'INTERNAL'
+  | 'FORBIDDEN'
+  | 'UNAVAILABLE';
 const STATUS: Record<ErrCode, 400 | 413 | 429 | 401 | 404 | 500 | 403 | 503> = {
   INVALID_BODY: 400,
   TOO_LARGE: 413,
@@ -57,14 +65,22 @@ const MAX_BODY = 8 * 1024;
 const CheckBody = z.object({
   action: z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('shell'), command: z.string().min(1).max(4000) }),
-    z.object({ kind: z.literal('write'), path: z.string().min(1).max(500), content: z.string().max(7000).default(''), previous: z.string().max(7000).nullish() }),
+    z.object({
+      kind: z.literal('write'),
+      path: z.string().min(1).max(500),
+      content: z.string().max(7000).default(''),
+      previous: z.string().max(7000).nullish(),
+    }),
     z.object({ kind: z.literal('read'), path: z.string().min(1).max(500) }),
   ]),
   cwd: z.string().max(500).optional(),
 });
 
 const LevelBody = z.object({ level: z.enum(['default', 'pass', 'hold', 'stop', 'off']) });
-const AllowBody = z.object({ scope: z.enum(['package', 'path', 'command']), value: z.string().min(1).max(500) });
+const AllowBody = z.object({
+  scope: z.enum(['package', 'path', 'command']),
+  value: z.string().min(1).max(500),
+});
 
 /** In-memory token bucket per key. */
 export class RateLimiter {
@@ -132,7 +148,14 @@ export function createApp(opts: ServerOptions) {
     if (opts.trustProxy) {
       const xff = c.req.header('x-forwarded-for');
       // The platform proxy appends the address it saw; earlier entries are client-controlled.
-      if (xff) return xff.split(',').map((s) => s.trim()).filter(Boolean).pop() ?? 'unknown';
+      if (xff)
+        return (
+          xff
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .pop() ?? 'unknown'
+        );
     }
     const incoming = (c.env as any)?.incoming;
     return incoming?.socket?.remoteAddress ?? 'unknown';
@@ -154,14 +177,16 @@ export function createApp(opts: ServerOptions) {
     // DNS-rebinding guard: the local API answers only to loopback host names.
     app.use('/api/*', async (c, next) => {
       const host = (c.req.header('host') ?? '').replace(/:\d+$/, '');
-      if (!['127.0.0.1', 'localhost', '[::1]'].includes(host)) return err(c, 'FORBIDDEN', 'Local API only answers to 127.0.0.1');
+      if (!['127.0.0.1', 'localhost', '[::1]'].includes(host))
+        return err(c, 'FORBIDDEN', 'Local API only answers to 127.0.0.1');
       return next();
     });
   }
 
   const requireToken = async (c: HCtx, next: () => Promise<void>) => {
     if (isPublic) return next();
-    if (!sameToken(c.req.header('x-slopstop-token'), opts.token)) return err(c, 'UNAUTHORIZED', 'Missing or invalid X-Slopstop-Token');
+    if (!sameToken(c.req.header('x-slopstop-token'), opts.token))
+      return err(c, 'UNAUTHORIZED', 'Missing or invalid X-Slopstop-Token');
     return next();
   };
 
@@ -182,7 +207,9 @@ export function createApp(opts: ServerOptions) {
     const r = l.take(clientIp(c));
     if (r.ok) return null;
     c.header('Retry-After', String(r.retryAfter));
-    return err(c, 'RATE_LIMITED', `Too many requests. Try again in ${r.retryAfter}s.`, { retryAfter: r.retryAfter });
+    return err(c, 'RATE_LIMITED', `Too many requests. Try again in ${r.retryAfter}s.`, {
+      retryAfter: r.retryAfter,
+    });
   };
 
   const benchJson = (): unknown | null => {
@@ -226,18 +253,33 @@ export function createApp(opts: ServerOptions) {
     const body = await readBody(c);
     if (body instanceof Response) return body;
     const parsed = CheckBody.safeParse(body);
-    if (!parsed.success) return err(c, 'INVALID_BODY', 'Invalid check request', { issues: parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) });
+    if (!parsed.success)
+      return err(c, 'INVALID_BODY', 'Invalid check request', {
+        issues: parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
+      });
     const { action } = parsed.data;
-    if (isPublic && action.kind === 'read') return err(c, 'INVALID_BODY', 'Public mode accepts shell and write actions only');
+    if (isPublic && action.kind === 'read')
+      return err(c, 'INVALID_BODY', 'Public mode accepts shell and write actions only');
     const cwd = isPublic ? '/home/demo/project' : parsed.data.cwd || opts.cwd;
     const { policy } = isPublic ? { policy: loadConfig('').policy } : loadConfig(cwd);
-    const ctx = isPublic ? { cwd, home: '/home/demo', platform: 'linux' as const, readFile: () => null } : makeContext(cwd);
+    const ctx = isPublic
+      ? { cwd, home: '/home/demo', platform: 'linux' as const, readFile: () => null }
+      : makeContext(cwd);
     const input = action as CheckInput;
     try {
       const d = await evaluate(input, { fetcher, cache, policy, ctx });
       if (isPublic) publicCounters[d.verdict]++;
       // Public mode never stores inputs. Local checks are recorded like any other event.
-      else opts.store?.insertEvent({ agent: 'playground', sessionId: 'ui', cwd, tool: 'check', kind: input.kind, summary: summarize(input), decision: d });
+      else
+        opts.store?.insertEvent({
+          agent: 'playground',
+          sessionId: 'ui',
+          cwd,
+          tool: 'check',
+          kind: input.kind,
+          summary: summarize(input),
+          decision: d,
+        });
       const echo = input.kind === 'shell' ? redact(input.command) : redact(input.path);
       return c.json({ ...d, input: echo, summary: redact(summarize(input)) });
     } catch (e) {
@@ -252,7 +294,8 @@ export function createApp(opts: ServerOptions) {
     const eco = c.req.param('eco');
     const name = decodeURIComponent(c.req.param('name')).toLowerCase();
     if (eco !== 'npm' && eco !== 'pypi') return err(c, 'INVALID_BODY', 'eco must be npm or pypi');
-    if (!/^(@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/.test(name) || name.length > 214) return err(c, 'INVALID_BODY', 'Invalid package name');
+    if (!/^(@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/.test(name) || name.length > 214)
+      return err(c, 'INVALID_BODY', 'Invalid package name');
     const r = await gatherFacts(eco, name, { fetcher, cache });
     return c.json({ facts: r.facts, errors: r.errors });
   });
@@ -263,16 +306,30 @@ export function createApp(opts: ServerOptions) {
     const lim = limited(c, explainLimiter);
     if (lim) return lim;
     const today = new Date().toISOString().slice(0, 10);
-    if (today !== explainDay) { explainDay = today; explainToday = 0; }
-    if (isPublic && explainToday >= EXPLAIN_DAILY_CAP) return err(c, 'RATE_LIMITED', 'Daily explanation budget used up');
+    if (today !== explainDay) {
+      explainDay = today;
+      explainToday = 0;
+    }
+    if (isPublic && explainToday >= EXPLAIN_DAILY_CAP)
+      return err(c, 'RATE_LIMITED', 'Daily explanation budget used up');
     const body = await readBody(c);
     if (body instanceof Response) return body;
-    const p = z.object({ verdict: z.enum(['PASS', 'HOLD', 'STOP']), findings: z.array(z.any()).max(20), summary: z.string().max(4000) }).safeParse(body);
+    const p = z
+      .object({
+        verdict: z.enum(['PASS', 'HOLD', 'STOP']),
+        findings: z.array(z.any()).max(20),
+        summary: z.string().max(4000),
+      })
+      .safeParse(body);
     if (!p.success) return err(c, 'INVALID_BODY', 'Invalid explain request');
     try {
       explainToday++;
       publicCounters.explanations++;
-      const text = await explainDecision({ verdict: p.data.verdict, findings: p.data.findings, agentMessage: '' }, p.data.summary, cache);
+      const text = await explainDecision(
+        { verdict: p.data.verdict, findings: p.data.findings, agentMessage: '' },
+        p.data.summary,
+        cache,
+      );
       return c.json({ text, model: 'claude-haiku-5-5' });
     } catch (e) {
       console.error(JSON.stringify({ level: 'error', at: 'explain', message: (e as Error).message }));
@@ -287,13 +344,21 @@ export function createApp(opts: ServerOptions) {
     if (lim) return lim;
     const body = await readBody(c);
     if (body instanceof Response) return body;
-    const p = z.object({ ecosystem: z.enum(['npm', 'pypi']), name: z.string().min(1).max(214), context: z.string().max(500).default('') }).safeParse(body);
+    const p = z
+      .object({
+        ecosystem: z.enum(['npm', 'pypi']),
+        name: z.string().min(1).max(214),
+        context: z.string().max(500).default(''),
+      })
+      .safeParse(body);
     if (!p.success) return err(c, 'INVALID_BODY', 'Invalid suggest request');
     try {
       const names = await suggestPackageNames(p.data.ecosystem, p.data.name, p.data.context);
       const { policy } = loadConfig(isPublic ? '' : opts.cwd);
       const ctx = makeContext(opts.cwd);
-      const verified = names.length ? await verifiedAlternatives(p.data.ecosystem, p.data.name, { fetcher, cache, policy, ctx }, names) : [];
+      const verified = names.length
+        ? await verifiedAlternatives(p.data.ecosystem, p.data.name, { fetcher, cache, policy, ctx }, names)
+        : [];
       const proposedSet = new Set(names);
       return c.json({ proposed: names, verified: verified.filter((v) => proposedSet.has(v.name)) });
     } catch (e) {
@@ -307,7 +372,11 @@ export function createApp(opts: ServerOptions) {
     app.get('/api/events', (c) => {
       const verdict = c.req.query('verdict');
       const v = verdict === 'PASS' || verdict === 'HOLD' || verdict === 'STOP' ? verdict : undefined;
-      const events = store.listEvents({ limit: Number(c.req.query('limit') ?? 50), before: Number(c.req.query('before') ?? 0) || undefined, verdict: v });
+      const events = store.listEvents({
+        limit: Number(c.req.query('limit') ?? 50),
+        before: Number(c.req.query('before') ?? 0) || undefined,
+        verdict: v,
+      });
       return c.json({ events, nextBefore: events.length ? events[events.length - 1].id : null });
     });
     app.get('/api/events/stream', (c) =>
@@ -346,7 +415,14 @@ export function createApp(opts: ServerOptions) {
     });
     app.get('/api/config', (c) => {
       const cfg = loadConfig(opts.cwd);
-      return c.json({ policy: cfg.policy, provenance: cfg.provenance, files: cfg.files, warnings: cfg.warnings, editTarget: editTarget(opts.cwd), rules: RULES });
+      return c.json({
+        policy: cfg.policy,
+        provenance: cfg.provenance,
+        files: cfg.files,
+        warnings: cfg.warnings,
+        editTarget: editTarget(opts.cwd),
+        rules: RULES,
+      });
     });
     app.put('/api/config/rules/:id', requireToken, async (c) => {
       const id = c.req.param('id') ?? '';
@@ -368,8 +444,10 @@ export function createApp(opts: ServerOptions) {
       const body = await readBody(c);
       if (body instanceof Response) return body;
       const p = AllowBody.safeParse(body);
-      if (!p.success) return err(c, 'INVALID_BODY', 'scope must be package|path|command and value a non-empty string');
-      if (p.data.scope === 'package' && !/^(npm|pypi):\S+$/.test(p.data.value)) return err(c, 'INVALID_BODY', 'Package entries look like npm:name or pypi:name');
+      if (!p.success)
+        return err(c, 'INVALID_BODY', 'scope must be package|path|command and value a non-empty string');
+      if (p.data.scope === 'package' && !/^(npm|pypi):\S+$/.test(p.data.value))
+        return err(c, 'INVALID_BODY', 'Package entries look like npm:name or pypi:name');
       const key = ({ package: 'packages', path: 'paths', command: 'commands' } as const)[p.data.scope];
       updateConfigFile(editTarget(opts.cwd), (cfg) => {
         cfg.allow ??= {};
@@ -389,7 +467,11 @@ export function createApp(opts: ServerOptions) {
       const e = store.getEvent(Number(c.req.param('eventId')));
       if (!e) return err(c, 'NOT_FOUND', 'No such event');
       try {
-        const text = await explainDecision({ verdict: e.verdict, findings: e.findings, agentMessage: e.agent_message ?? '' }, e.action_summary, cache);
+        const text = await explainDecision(
+          { verdict: e.verdict, findings: e.findings, agentMessage: e.agent_message ?? '' },
+          e.action_summary,
+          cache,
+        );
         return c.json({ text, model: 'claude-haiku-5-5' });
       } catch (x) {
         return err(c, 'UNAVAILABLE', `Explanation failed: ${(x as Error).message}`);
@@ -414,13 +496,21 @@ export function createApp(opts: ServerOptions) {
     const ext = extname(file);
     if (ext === '.html') {
       let html = readFileSync(file, 'utf8');
-      html = html.replace('<meta name="slopstop-mode" content="">', `<meta name="slopstop-mode" content="${opts.mode}">`);
-      if (!isPublic && opts.token) html = html.replace('<meta name="slopstop-token" content="">', `<meta name="slopstop-token" content="${opts.token}">`);
+      html = html.replace(
+        '<meta name="slopstop-mode" content="">',
+        `<meta name="slopstop-mode" content="${opts.mode}">`,
+      );
+      if (!isPublic && opts.token)
+        html = html.replace(
+          '<meta name="slopstop-token" content="">',
+          `<meta name="slopstop-token" content="${opts.token}">`,
+        );
       c.header('Cache-Control', 'no-store');
       return c.html(html);
     }
     c.header('Content-Type', MIME[ext] ?? 'application/octet-stream');
-    if (/\/assets\//.test(file.replace(/\\/g, '/'))) c.header('Cache-Control', 'public, max-age=31536000, immutable');
+    if (/\/assets\//.test(file.replace(/\\/g, '/')))
+      c.header('Cache-Control', 'public, max-age=31536000, immutable');
     return c.body(readFileSync(file));
   });
 
