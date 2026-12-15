@@ -1,0 +1,35 @@
+{
+  "name": "slopstop-monorepo",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w apps/web && npm run build -w packages/cli",
+    "test": "vitest run",
+    "test:live": "SLOPSTOP_LIVE=1 vitest run -t @live",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "biome check .",
+    "bench": "node --experimental-strip-types bench/run.ts",
+    "dev:web": "npm run dev -w apps/web",
+    "serve": "node packages/cli/dist/slopstop.mjs serve"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/shell-quote": "^1.7.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  }
+}
