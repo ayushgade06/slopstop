@@ -32,7 +32,14 @@ npx slopstop-cli serve         # Flight Recorder UI on http://127.0.0.1:7878
 npx slopstop-cli shim install  # other agents (Cursor, Codex, Aider…): wraps npm/pip/npx/curl… on PATH
 ```
 
-From source (before the npm release, or to hack on it):
+Until `slopstop-cli` is on npm, install the release build from GitHub (then use `slopstop` in place of `npx slopstop-cli`):
+
+```sh
+npm install -g https://github.com/ayushgade06/slopstop/releases/download/v1.0.0/slopstop-cli-1.0.0.tgz
+slopstop init
+```
+
+From source (to hack on it):
 
 ```sh
 git clone https://github.com/ayushgade06/slopstop && cd slopstop
