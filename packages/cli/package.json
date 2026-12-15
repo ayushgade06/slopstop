@@ -35,5 +35,9 @@
     "supply-chain",
     "slopsquatting",
     "hooks"
-  ]
+  ],
+  "homepage": "https://gen.deployxa.online",
+  "bugs": {
+    "url": "https://github.com/ayushgade06/slopstop/issues"
+  }
 }
