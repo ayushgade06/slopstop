@@ -30,7 +30,7 @@ Slopstop is the checkpoint between your AI agent and your machine: it stops hall
 7. 2:45 Close on the stamp.
 
 ## Checklist
-- [ ] Deploy to Deployxa and paste the live URL (needs owner login)
+- [x] Deployed: https://gen.deployxa.online
 - [ ] Re-run `npm run bench` and `node bench/readme.ts` on submission day
 - [ ] Re-verify `react-fuzzy-autocomplete-pro` still 404s on npm before recording (`npm view`); never register it
 - [ ] Record the self-heal GIF → `apps/web/public/media/self-heal.gif`

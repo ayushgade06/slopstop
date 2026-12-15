@@ -15,7 +15,7 @@ Living log for the Slopstop build (GenHacks 2026, Track 3). Work started 2026-12
 | M7 Store, server, Flight Recorder | Done | SQLite WAL store, self-correction linking, Hono API + SSE, React UI (local + public) |
 | M8 AI explain | Done (needs key to use) | `llm.ts`: Haiku 5.5 explanations and suggestions; suggestions are registry-verified before display |
 | M9 SlopBench | Done | `bench/run.ts`, datasets, held-out corpus, harvest, results in `bench/results/` |
-| M10 Deploy | Image verified locally; **not deployed** | `Dockerfile` builds and serves; Deployxa needs the owner's login (see Known issues) |
+| M10 Deploy | Done | Live at https://gen.deployxa.online (public mode), verified 2026-12-15 |
 | M11 Hardening | Partial | parallel-hook test, fail-policy on malformed input/timeouts, secret redaction, DNS-rebinding guard |
 | M12 Docs | Done | README, SECURITY, CONTRIBUTING, LICENSE, `.env.example`, data/bench READMEs |
 | M13 Submission | Drafted | `docs/SUBMISSION.md` |
@@ -42,7 +42,7 @@ Living log for the Slopstop build (GenHacks 2026, Track 3). Work started 2026-12
 - **OSV** `POST api.osv.dev/v1/query` `{package:{name,ecosystem}}`; malicious entries are `MAL-*` ids or aliases; `affected[].versions` scopes hijacked releases.
 - **ossf/malicious-packages** @ `dd852b9` (2026-12-15): `osv/malicious/{npm,pypi}/<name>/MAL-*.json`; 225,768 npm and 12,156 PyPI names.
 - **Popularity**: `wooorm/npm-high-impact` `lib/top-download.js`; `hugovk.dev/top-pypi-packages/top-pypi-packages-30-days.min.json`.
-- **Deployxa**: Docker deploys, `EXPOSE 8080` / `PORT`, CLI `@deployxa/cli` (`deployxa login`, `deployxa deploy`). Not exercised (no credentials).
+- **Deployxa**: Docker deploys, `EXPOSE 8080` / `PORT`, CLI `@deployxa/cli` 1.0.8: `deployxa deploy <projectId> <archive.tar.gz>` uploads a source archive and builds the Dockerfile. Its own folder packaging timed out on Windows, and its live tracking crashed after upload (`reading 'id'`); `deployxa deployments --json` reports status. Container limits: 0.5 vCPU, 512 MB.
 
 ## Real-agent runs against `demo/acme-search` (2026-12-15)
 
@@ -56,7 +56,7 @@ Takeaway for the pitch: frontier models often catch this themselves; smaller/fas
 
 ## Known issues
 
-- **Not deployed.** Needs the owner to run `deployxa login` (or provide a token). Everything else for M10 is verified locally with Docker.
+- **Deployed** to https://gen.deployxa.online from `git archive HEAD` (committed files only). Verified: `/api/health` reports public mode; the playground API STOPs the hallucinated and typosquatted packages and PASSes fuse.js; local-only endpoints return 404; CSP and frame headers present; pages render with no console errors. The Deployxa project is named "gen" (created by `deployxa init`).
 - Held-out command misses (left unfixed to keep the held-out score honest): inline `python -c` reading `.env` or sending `os.environ[...]` over `urllib`.
 - npm popularity snapshot resolved 4,219 of 6,500 seed names (rate limits); missing popular names are checked online instead.
 - The self-correction link in the Flight Recorder requires an install after the STOP; an agent that writes code instead of installing (as Haiku did) is not linked.
