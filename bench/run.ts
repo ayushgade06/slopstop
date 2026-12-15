@@ -208,6 +208,7 @@ if (ONLY.includes('malicious')) {
       snapshotDate: '2026-12-15',
     });
     const rows = await scorePackages(eco, lines(f), 'malicious');
+    cache.save();
     tally(rows);
     const s = bySplit(rows, positives);
     results.malicious[eco] = {
@@ -219,6 +220,7 @@ if (ONLY.includes('malicious')) {
   }
 }
 
+cache.save();
 // ---------- popular (false positives) ----------
 if (ONLY.includes('popular')) {
   results.popular = {};
@@ -234,6 +236,7 @@ if (ONLY.includes('popular')) {
       snapshotDate: '2026-12-15',
     });
     const rows = await scorePackages(eco, lines(f), 'popular');
+    cache.save();
     tally(rows);
     const s = bySplit(rows, negatives);
     results.popular[eco] = {
@@ -247,6 +250,7 @@ if (ONLY.includes('popular')) {
   }
 }
 
+cache.save();
 // ---------- hallucinated (harvested; plain names stay private, see datasets/README.md) ----------
 if (ONLY.includes('hallucinated')) {
   results.hallucinated = {};
@@ -276,6 +280,7 @@ if (ONLY.includes('hallucinated')) {
   }
 }
 
+cache.save();
 // The harvest itself is a result: how often did the model recommend a package that does not exist?
 const harvestFile = join(DS, 'hallucinated-summary.json');
 if (existsSync(harvestFile)) {

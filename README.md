@@ -32,6 +32,14 @@ npx slopstop-cli serve         # Flight Recorder UI on http://127.0.0.1:7878
 npx slopstop-cli shim install  # other agents (Cursor, Codex, Aider…): wraps npm/pip/npx/curl… on PATH
 ```
 
+From source (before the npm release, or to hack on it):
+
+```sh
+git clone https://github.com/ayushgade06/slopstop && cd slopstop
+npm install && npm run build
+node packages/cli/dist/slopstop.mjs init      # run inside the project you want to protect (use --cwd <dir>)
+```
+
 Other commands: `slopstop check "<command>"` (exit 1 on STOP), `slopstop check --read .env`,
 `slopstop check --write .mcp.json --content-file x.json`, `slopstop doctor`, `slopstop init --user` (all projects).
 
@@ -55,7 +63,11 @@ Claude Code ──PreToolUse JSON──▶ slopstop hook claude
 ## Benchmarks (SlopBench)
 
 <!-- bench:start -->
-_Run `npm run bench` to generate results._
+| Measure | Result | Detail |
+|---|---|---|
+| Labeled commands, held-out (n=120) | **98.3%** | recall 96.7%, false-positive rate 0%; written by an independent author, never tuned on |
+
+_SlopBench 2026-12-15, engine 1.0.0._
 <!-- bench:end -->
 
 Every number above is generated from `bench/results/latest.json` by `bench/readme.ts`. Method, datasets,
